@@ -3,377 +3,148 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>What Distribution Shift Looks Like in a Production RAG System — Kesava Kondepudi</title>
-<meta name="description" content="A post-mortem from RADEX, a multi-tenant enterprise RAG platform: how answer quality degraded without a single error in the logs, how we diagnosed drift in client query patterns, and what it taught me about reliability.">
+<title>Our assistant got worse, and nothing broke · Kesava Sai Krishna Kondepudi</title>
+<meta name="description" content="An AI assistant I worked on started giving worse answers while every service stayed up. What I noticed, what the team changed, and what I took from it.">
+<link rel="canonical" href="https://kesava.vercel.app/distribution-shift.html">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#1F4FE0">
+
+<!-- Link previews (LinkedIn, Slack, iMessage, X) -->
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://kesava.vercel.app/distribution-shift.html">
+<meta property="og:title" content="Our assistant got worse, and nothing broke">
+<meta property="og:description" content="An AI assistant I worked on started giving worse answers while every service stayed up. What I noticed, and what I took from it.">
+<meta property="og:image" content="https://kesava.vercel.app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Hi, I'm Kesava. A first-year master's student in Data Science at CU Boulder, and an AI engineer before that.">
+<meta name="twitter:card" content="summary_large_image">
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
 <style>
   :root {
-    --paper: #F3F5F8;
     --ink: #101B2D;
     --muted: #56677D;
     --cobalt: #1F4FE0;
-    --amber: #D98A1F;
-    --line: #D5DDE7;
-    --card: #FFFFFF;
   }
 
   * { margin: 0; padding: 0; box-sizing: border-box; }
 
-  html { scroll-behavior: smooth; }
+  body { color: var(--ink); font: 19px/1.6 'Source Serif 4', Georgia, serif; }
 
-  body {
-    background: var(--paper);
-    color: var(--ink);
-    font-family: 'Source Serif 4', Georgia, serif;
-    font-size: 17.5px;
-    line-height: 1.75;
-    -webkit-font-smoothing: antialiased;
-  }
+  a { color: var(--cobalt); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  a:hover { text-decoration-thickness: 2px; }
+  a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 2px; }
 
-  ::selection { background: var(--cobalt); color: #fff; }
+  /* The blue runs the full width of the window; the text sits in a 660px column */
+  header, main { padding: 0 max(20px, 50% - 330px); }
+  header { background: var(--cobalt); color: #fff; }
+  header a { color: inherit; }
 
-  a { color: var(--cobalt); text-decoration: none; }
-  a:hover { text-decoration: underline; text-underline-offset: 3px; }
-  a:focus-visible {
-    outline: 2px solid var(--cobalt);
-    outline-offset: 3px;
-    border-radius: 2px;
-  }
+  h1, h2, h3 { font-weight: 600; line-height: 1.25; }
+  p + p { margin-top: 16px; }
+  .small { font-size: 16px; color: var(--muted); }
 
-  .mono {
-    font-family: 'IBM Plex Mono', ui-monospace, monospace;
-    font-size: 12px;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
+  nav { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 24px; padding: 20px 0; font-size: 17px; }
+  nav .name { padding: 6px 0; color: inherit; font-weight: 600; text-decoration: none; }
+  nav .links { display: flex; gap: 18px; }
+  nav .links a { padding: 6px 0; }
 
-  nav {
-    position: sticky;
-    top: 0;
-    z-index: 10;
-    background: color-mix(in srgb, var(--paper) 88%, transparent);
-    backdrop-filter: blur(8px);
-    border-bottom: 1px solid var(--line);
-  }
-  .nav-inner {
-    max-width: 1080px;
-    margin: 0 auto;
-    padding: 0 28px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    height: 58px;
-  }
-  .nav-name {
-    font-family: 'Archivo Black', sans-serif;
-    font-size: 15px;
-    letter-spacing: 0.02em;
-    color: var(--ink);
-  }
-  .nav-links { display: flex; gap: 26px; }
-  .nav-links a { color: var(--muted); }
-  .nav-links a:hover { color: var(--cobalt); text-decoration: none; }
+  h1 { font-size: 40px; line-height: 1.15; margin-top: 40px; text-wrap: balance; }
+  h1 + .small { margin: 12px 0 28px; }
+  h2 { font-size: 25px; margin: 40px 0 8px; color: var(--cobalt); }
+  .end { margin: 48px 0 64px; }
 
-  .wrap {
-    max-width: 720px;
-    margin: 0 auto;
-    padding: 0 28px;
-  }
-
-  article { padding: 80px 0 40px; }
-
-  .eyebrow {
-    color: var(--cobalt);
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 22px;
-  }
-  .eyebrow::before {
-    content: "";
-    width: 34px;
-    height: 2px;
-    background: var(--cobalt);
-    display: inline-block;
-  }
-
-  h1 {
-    font-family: 'Archivo Black', sans-serif;
-    font-size: clamp(28px, 5vw, 42px);
-    line-height: 1.08;
-    letter-spacing: -0.01em;
-    text-transform: uppercase;
-  }
-
-  .meta { color: var(--muted); margin: 20px 0 0; }
-
-  .lede {
-    margin-top: 36px;
-    font-size: 19px;
-    color: var(--muted);
-  }
-  .lede strong { color: var(--ink); font-weight: 600; }
-
-  article h2 {
-    font-family: 'Archivo Black', sans-serif;
-    font-size: 19px;
-    text-transform: uppercase;
-    letter-spacing: 0.01em;
-    margin: 52px 0 18px;
-    display: flex;
-    align-items: baseline;
-    gap: 12px;
-  }
-  article h2 .hn { color: var(--cobalt); font-weight: 400; }
-
-  article p { margin-bottom: 22px; }
-  article p strong { font-weight: 600; }
-
-  article ul { margin: 0 0 22px; padding-left: 24px; }
-  article li { margin-bottom: 12px; }
-  article li::marker { color: var(--cobalt); }
-  article li strong { font-weight: 600; }
-
-  .callout {
-    border: 1px solid var(--line);
-    border-left: 3px solid var(--amber);
-    background: var(--card);
-    padding: 18px 24px;
-    margin: 30px 0;
-    font-size: 18.5px;
-    font-style: italic;
-  }
-
-  .endnote {
-    margin-top: 48px;
-    border-top: 1px solid var(--line);
-    padding-top: 24px;
-    color: var(--muted);
-    font-size: 15.5px;
-  }
-
-  footer {
-    border-top: 1px solid var(--line);
-    margin-top: 40px;
-    padding: 24px 0 36px;
-  }
-  .footer-inner {
-    max-width: 720px;
-    margin: 0 auto;
-    padding: 0 28px;
-    display: flex;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 10px;
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: 11.5px;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--muted);
-  }
-
-  @media (max-width: 860px) {
-    article { padding-top: 56px; }
-    .nav-links { gap: 14px; font-size: 11px; }
+  @media (max-width: 600px) {
+    body { font-size: 18px; }
+    h1 { font-size: 34px; margin-top: 24px; }
   }
 </style>
 </head>
 <body>
 
-<nav>
-  <div class="nav-inner">
-    <a href="index.html" class="nav-name">KESAVA<span style="color:var(--cobalt)">.</span></a>
-    <div class="nav-links mono">
+<header>
+  <nav>
+    <a href="index.html" class="name">Kesava Sai Krishna Kondepudi</a>
+    <div class="links">
+      <a href="index.html#projects">Projects</a>
       <a href="index.html#work">Work</a>
-      <a href="index.html#notes">Notes</a>
+      <a href="index.html#writing">Writing</a>
       <a href="index.html#contact">Contact</a>
     </div>
-  </div>
-</nav>
+  </nav>
+</header>
 
-<article>
-  <div class="wrap">
-    <p class="eyebrow mono">Notes · 01 — Post-mortem</p>
-    <h1>What distribution shift looks like in a production RAG system</h1>
-    <p class="meta mono">July 2026 · ≈6 min · RADEX, Bilvantis Technologies</p>
+<main>
+  <h1>Our assistant got worse, and nothing broke</h1>
+  <p class="small">July 2026, revised December 2026</p>
+  <p>
+    For a couple of months at Bilvantis I worked on RADEX, an AI assistant that
+    client companies connected to their own documents and databases, so their
+    teams could ask questions in plain language. My part was its memory: saving
+    short summaries of past conversations and bringing them back when a new
+    question needed them.
+  </p>
+  <p>
+    While I was on it, the answers got worse. The services were up, response
+    times were normal, and nothing in the logs said anything was wrong. This is
+    what I noticed, what the team changed, and what I took from it. The fix was
+    the team’s work, and my part in it was small.
+  </p>
 
-    <p class="lede">
-      One of the systems I built at Bilvantis was <strong>RADEX</strong>, a
-      multi-tenant conversational AI platform: enterprise clients connect their
-      document stores and databases, and their teams ask questions in plain
-      language. Under the hood — partitioned Milvus vector stores with tenant
-      isolation, hybrid retrieval over unstructured documents, and a text-to-SQL
-      agent for the structured side. At launch it worked. Evaluations looked
-      strong, pilot clients were happy, the demo rarely missed.
-    </p>
-    <p>
-      Then, over the months that followed, it got worse — slowly, unevenly, and
-      without a single error in the logs. This is a post-mortem of that
-      degradation: what silent failure looks like in a RAG system, how we found
-      it, and why it changed what I want to work on.
-    </p>
+  <h2>Why nothing showed up</h2>
+  <p>
+    RADEX is what’s called a RAG system (retrieval-augmented generation). When
+    you ask it something, it first searches for the passages closest to your
+    question. Then a language model writes an answer from those passages.
+  </p>
+  <p>
+    The search always returns something. Even if none of it is a good match, the
+    model will still write a confident answer from it. So when the search picks
+    the wrong passages, every part of the system reports that it worked. The
+    answer is just worse.
+  </p>
 
-    <h2><span class="hn mono">01</span>Nothing crashed</h2>
-    <p>
-      The first thing to understand about RAG failures is that the
-      infrastructure has no opinion about quality. Vector search always returns
-      the top-k nearest neighbors — but <em>nearest</em> is not
-      <em>relevant</em>, and cosine similarity has no threshold at which it
-      admits defeat. The language model then does what language models do:
-      writes a fluent, confident answer from whatever context it was handed.
-      Every component reports success. The answer is simply worse.
-    </p>
-    <p>
-      So the system didn't fail the way software usually fails. Latency was
-      normal. Uptime was fine. Retries, token counts, queue depths — all green.
-      What we had instead was a slow leak of trust: users on certain tenants
-      describing answers as "off" or "generic" — the kind of feedback that
-      arrives through account managers, not alerting systems.
-    </p>
-    <div class="callout">
-      The only metric that was truly failing was one we weren't measuring.
-    </div>
+  <h2>What I noticed</h2>
+  <p>
+    The clue was in our monitoring, in the questions themselves. Real people
+    were asking longer, chattier questions than the ones we had used for
+    testing.
+  </p>
+  <p>
+    There’s a name for this: distribution shift. You test a system on one kind
+    of input, and then it meets another. The new kind of question exposed a
+    weakness in the search that our test questions had missed.
+  </p>
 
-    <h2><span class="hn mono">02</span>Where the shift came from</h2>
-    <p>
-      "Distribution shift" sounds like one thing. In a multi-tenant RAG system
-      it is at least four, and they compound:
-    </p>
-    <ul>
-      <li>
-        <strong>New tenants aren't your pilot tenants.</strong> Every retrieval
-        decision — chunk sizes, hybrid weighting, prompt scaffolding — had been
-        tuned, explicitly or implicitly, against the early clients' documents
-        and the early users' questions. Each new tenant brought new vocabulary,
-        new document formats, a new mix of question types. The system they got
-        was optimized for someone else.
-      </li>
-      <li>
-        <strong>Corpora drift under you.</strong> A knowledge base is not a
-        dataset; it's a stream. Documents added months after launch didn't look
-        like the documents the chunking strategy was designed around, and the
-        embedding space quietly filled with material the original design never
-        saw.
-      </li>
-      <li>
-        <strong>Users adapt.</strong> Early users ask cautious, keyword-shaped
-        questions. Once they trust the system, they ask real ones: compound,
-        conversational, full of internal shorthand. The queries evolve
-        precisely <em>because</em> the system worked at first.
-      </li>
-      <li>
-        <strong>The routing boundary moves.</strong> RADEX answered from
-        documents or from SQL, and a router chose which. As the mix of incoming
-        questions shifted, routing decisions tuned on the old mix began to
-        misfire on the new one — failures that look like retrieval problems but
-        aren't.
-      </li>
-    </ul>
-    <p>
-      The common thread: we had optimized against a snapshot, and production is
-      a stream.
-    </p>
+  <h2>What the team changed</h2>
+  <p>
+    The team narrowed what each question searched. It was an ordinary fix. What
+    we had been missing was a habit: checking, after launch, that the questions
+    we test with still look like the questions people ask.
+  </p>
 
-    <!-- REVIEW (owner): sections 03 and 04 are reconstructed from the one-line
-         summary on the homepage ("diagnosed and fixed production failures caused
-         by distribution shift in client query patterns"). Replace the general
-         statements below with what you actually observed and did — a real
-         (anonymized) example query, the specific signal that cracked the
-         diagnosis, the fix that moved the needle — before treating this page
-         as final. It reads fine as-is, but specifics will make it 10x stronger. -->
+  <h2>What I took from it</h2>
+  <p>
+    The tools I had for working out why the answers had changed were pretty
+    blunt: logs, score distributions, and reading conversations one at a time.
+    That’s a big part of why I’m doing a master’s now.
+  </p>
+  <p>
+    It’s also why <a href="index.html#projects">my projects</a> since then work
+    the way they do. I try to say what a method should do before I run it, test
+    it on data it hasn’t seen, and report the result even when it’s no. If a
+    system’s answers get worse, I want to be able to measure that and explain
+    it.
+  </p>
 
-    <h2><span class="hn mono">03</span>Diagnosing what you can't grep for</h2>
-    <p>
-      There is no stack trace for "the answers got worse." Looking at outputs
-      told us little — a bad answer doesn't say <em>why</em> it's bad. The
-      signal was upstream, in the retrieval layer: how similarity scores
-      distributed per tenant and how those distributions moved over time; how
-      much retrieved sets churned for near-identical queries; how often the
-      router sent questions across the document/SQL boundary.
-    </p>
-    <p>
-      And beneath all the aggregates, the most useful practice was the least
-      glamorous one: reading transcripts. One conversation at a time, tenant by
-      tenant, until the pattern showed itself. The diagnosis, once we could
-      state it plainly, was simple: <strong>the queries the system was receiving
-      no longer looked like the queries it had been tuned and evaluated
-      on</strong> — and they had drifted differently for each tenant.
-    </p>
-
-    <h2><span class="hn mono">04</span>What actually fixed it</h2>
-    <p>
-      The fixes were less dramatic than the diagnosis, and the durable ones were
-      as much process as code:
-    </p>
-    <ul>
-      <li>
-        <strong>Per-tenant evaluation sets</strong>, refreshed from real
-        (anonymized) production queries and run like regression tests — so
-        quality became a number that could go red before a client said
-        anything.
-      </li>
-      <li>
-        <strong>Monitoring the input distribution</strong>, not just system
-        health. If this month's queries don't resemble last month's, that is an
-        alert — even when every service is up.
-      </li>
-      <li>
-        <strong>Treating retrieval quality as a first-class production
-        metric</strong>, with the same seriousness as latency or uptime.
-      </li>
-      <li>
-        <strong>Targeted changes over global re-tuning</strong> — adjusting
-        chunking and routing where the evidence pointed, tenant by tenant,
-        rather than reshuffling the whole system on instinct.
-      </li>
-    </ul>
-    <p>
-      None of this is research-grade novelty — which is partly the point. The
-      engineering discipline that catches distribution shift is ordinary. What's
-      missing, mostly, is the habit of treating deployment as the
-      <em>start</em> of evaluation rather than the end of it.
-    </p>
-
-    <h2><span class="hn mono">05</span>Why this sent me back to school</h2>
-    <p>
-      A benchmark is a photograph; production is weather. The gap between how
-      models evaluate and how they behave months into deployment is, I think,
-      one of the most consequential and understudied parts of the stack. I
-      watched that gap open in a real system with real users — and the tools I
-      had for understanding <em>why</em> behavior changed were embarrassingly
-      blunt: score distributions and transcripts. Statistics and squinting.
-    </p>
-    <p>
-      That's the itch behind my next step. In Fall 2026 I'm starting an MS in
-      Data Science at CU Boulder, aiming at research on reliability under
-      distribution shift and on interpretability — because "the answers got
-      worse" should be a measurable, explainable, attributable event, not a
-      vibe reported by account managers.
-    </p>
-    <p>
-      The waveform on my homepage starts as noise and resolves into a clean
-      signal. The honest version of that story is that in production, the
-      resolving is never finished. The noise always comes back. The systems
-      worth building are the ones that notice.
-    </p>
-
-    <p class="endnote">
-      If you work on reliability, evaluation, or interpretability and want to
-      compare notes — <a href="mailto:kesavakrishna91@gmail.com">kesavakrishna91@gmail.com</a>.
-      More about the systems mentioned here is on the
-      <a href="index.html">homepage</a>.
-    </p>
-  </div>
-</article>
-
-<footer>
-  <div class="footer-inner">
-    <span>© 2026 Kesava Sai Krishna Kondepudi</span>
-    <span><a href="index.html#notes">← All notes</a></span>
-  </div>
-</footer>
+  <p class="small end">
+    If you work on this kind of problem and want to compare notes, email me at
+    <a href="mailto:kesavakrishna91@gmail.com">kesavakrishna91@gmail.com</a>.
+  </p>
+</main>
 
 </body>
 </html>
