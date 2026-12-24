@@ -37,11 +37,11 @@ Match his current resume and LinkedIn (both rewritten Dec 2026) and each linked 
 
 ## Design system (do not drift from this without being asked)
 
-A plain page that reads like him talking: one column of text, one typeface, white background. No theme and no decoration.
+A simple page that reads like him talking: one column of text, one typeface, one color. No theme and no decoration.
 
-- Colors (CSS vars in `:root`): ink `#101B2D` (text), muted `#56677D` (small print), cobalt `#1F4FE0` (links, chart bars), gray `#8595AA` (comparison bars).
+- Colors (CSS vars in `:root`): ink `#101B2D` (text), muted `#56677D` (small print), cobalt `#1F4FE0` (header, contact section, section titles, links, chart bars), gray `#8595AA` (comparison bars). To change the cobalt: `--cobalt` and `theme-color` in both pages, then `404.html` and `favicon.svg`, then retake `og.png`.
 - Type: Source Serif 4 for everything, in sentence case. Loaded from Google Fonts.
-- Layout: one 660px column, headings above the text. The nav scrolls away with the page.
+- Layout: one 660px column, headings above the text. The header and the contact section are solid cobalt across the window, and everything between them is white. The nav scrolls away with the page.
 - Project charts: `.bars` tables. Blue (`.mine`) is what he tested, gray is what it's compared with. Every value is printed next to its bar.
 - Motion: none.
 - Pictures: only of real things he worked on, and only if whoever made the picture is fine with it.

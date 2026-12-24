@@ -7,6 +7,7 @@
 <meta name="description" content="An AI assistant I worked on started giving worse answers while every service stayed up. What I noticed, what the team changed, and what I took from it.">
 <link rel="canonical" href="https://kesava.vercel.app/distribution-shift.html">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#1F4FE0">
 
 <!-- Link previews (LinkedIn, Slack, iMessage, X) -->
 <meta property="og:type" content="article">
@@ -31,17 +32,16 @@
 
   * { margin: 0; padding: 0; box-sizing: border-box; }
 
-  body {
-    max-width: 708px;
-    margin: 0 auto;
-    padding: 0 24px 64px;
-    color: var(--ink);
-    font: 19px/1.6 'Source Serif 4', Georgia, serif;
-  }
+  body { color: var(--ink); font: 19px/1.6 'Source Serif 4', Georgia, serif; }
 
   a { color: var(--cobalt); text-decoration-thickness: 1px; text-underline-offset: 3px; }
   a:hover { text-decoration-thickness: 2px; }
   a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 2px; }
+
+  /* The blue runs the full width of the window; the text sits in a 660px column */
+  header, main { padding: 0 max(20px, 50% - 330px); }
+  header { background: var(--cobalt); color: #fff; }
+  header a { color: inherit; }
 
   h1, h2, h3 { font-weight: 600; line-height: 1.25; }
   p + p { margin-top: 16px; }
@@ -54,26 +54,28 @@
 
   h1 { font-size: 40px; line-height: 1.15; margin-top: 40px; text-wrap: balance; }
   h1 + .small { margin: 12px 0 28px; }
-  h2 { font-size: 25px; margin: 40px 0 8px; }
-  .end { margin-top: 48px; }
+  h2 { font-size: 25px; margin: 40px 0 8px; color: var(--cobalt); }
+  .end { margin: 48px 0 64px; }
 
   @media (max-width: 600px) {
-    body { padding: 0 20px 48px; font-size: 18px; }
+    body { font-size: 18px; }
     h1 { font-size: 34px; margin-top: 24px; }
   }
 </style>
 </head>
 <body>
 
-<nav>
-  <a href="index.html" class="name">Kesava Sai Krishna Kondepudi</a>
-  <div class="links">
-    <a href="index.html#projects">Projects</a>
-    <a href="index.html#work">Work</a>
-    <a href="index.html#writing">Writing</a>
-    <a href="index.html#contact">Contact</a>
-  </div>
-</nav>
+<header>
+  <nav>
+    <a href="index.html" class="name">Kesava Sai Krishna Kondepudi</a>
+    <div class="links">
+      <a href="index.html#projects">Projects</a>
+      <a href="index.html#work">Work</a>
+      <a href="index.html#writing">Writing</a>
+      <a href="index.html#contact">Contact</a>
+    </div>
+  </nav>
+</header>
 
 <main>
   <h1>Our assistant got worse, and nothing broke</h1>

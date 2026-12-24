@@ -7,6 +7,7 @@
 <meta name="description" content="I'm a first-year MS Data Science student at CU Boulder. Before this I spent two years as an AI engineer at Bilvantis Technologies. What I care about most is working out when an AI system is wrong.">
 <link rel="canonical" href="https://kesava.vercel.app/">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#1F4FE0">
 
 <!-- Link previews (LinkedIn, Slack, iMessage, X) -->
 <meta property="og:type" content="website">
@@ -32,17 +33,16 @@
 
   * { margin: 0; padding: 0; box-sizing: border-box; }
 
-  body {
-    max-width: 708px;
-    margin: 0 auto;
-    padding: 0 24px 64px;
-    color: var(--ink);
-    font: 19px/1.6 'Source Serif 4', Georgia, serif;
-  }
+  body { color: var(--ink); font: 19px/1.6 'Source Serif 4', Georgia, serif; }
 
   a { color: var(--cobalt); text-decoration-thickness: 1px; text-underline-offset: 3px; }
   a:hover { text-decoration-thickness: 2px; }
   a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 2px; }
+
+  /* The blue runs the full width of the window; the text sits in a 660px column */
+  header, main, footer { padding: 0 max(20px, 50% - 330px); }
+  header, footer { background: var(--cobalt); color: #fff; }
+  header a, footer a { color: inherit; }
 
   h1, h2, h3 { font-weight: 600; line-height: 1.25; }
   p + p { margin-top: 16px; }
@@ -53,17 +53,19 @@
   nav .links { display: flex; gap: 18px; }
   nav .links a { padding: 6px 0; }
 
-  header { padding-top: 40px; font-size: 21px; }
-  h1 { font-size: 44px; margin-bottom: 14px; }
+  header { padding-bottom: 44px; font-size: 21px; }
+  h1 { font-size: 52px; margin: 40px 0 14px; }
   .links-row { display: flex; flex-wrap: wrap; gap: 0 24px; margin-top: 14px; font-size: 19px; }
   .links-row a { padding: 6px 0; }
 
-  section, footer { padding-top: 64px; }
+  section { padding-top: 64px; }
   h2 { font-size: 30px; margin-bottom: 14px; }
+  section h2 { color: var(--cobalt); }
   h3 { font-size: 21px; margin-bottom: 6px; }
   article + article, .intro + article { margin-top: 40px; }
   article .small { margin-top: 12px; }
-  footer .small { margin-top: 40px; }
+  footer { margin-top: 72px; padding-top: 52px; padding-bottom: 40px; }
+  footer .small { margin-top: 40px; color: inherit; }
 
   /* Small bar charts. Blue is what I tested, gray is what I compared it with. */
   .bars { width: 100%; margin-top: 16px; border-collapse: collapse; font-size: 16px; line-height: 1.35; }
@@ -85,26 +87,26 @@
   .key.mine::before { background: var(--cobalt); }
 
   @media (max-width: 600px) {
-    body { padding: 0 20px 48px; font-size: 18px; }
-    header { padding-top: 24px; font-size: 19px; }
-    h1 { font-size: 38px; }
-    section, footer { padding-top: 52px; }
+    body { font-size: 18px; }
+    header { padding-bottom: 32px; font-size: 19px; }
+    h1 { font-size: 40px; margin-top: 24px; }
+    section { padding-top: 52px; }
   }
 </style>
 </head>
 <body>
 
-<nav>
-  <span class="name">Kesava Sai Krishna Kondepudi</span>
-  <div class="links">
-    <a href="#projects">Projects</a>
-    <a href="#work">Work</a>
-    <a href="#writing">Writing</a>
-    <a href="#contact">Contact</a>
-  </div>
-</nav>
-
 <header>
+  <nav>
+    <span class="name">Kesava Sai Krishna Kondepudi</span>
+    <div class="links">
+      <a href="#projects">Projects</a>
+      <a href="#work">Work</a>
+      <a href="#writing">Writing</a>
+      <a href="#contact">Contact</a>
+    </div>
+  </nav>
+
   <h1>Hi, I’m Kesava.</h1>
   <p>
     I’m a first-year master’s student in Data Science at CU Boulder. Before
