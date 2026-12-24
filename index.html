@@ -340,12 +340,17 @@
     .pub .pub-link { justify-self: start; }
     .wrap { padding: 0 20px; }
     .nav-inner { gap: 16px; }
-    .nav-links { gap: 14px; font-size: 11px; overflow-x: auto; scrollbar-width: none; }
+    .nav-links { gap: 14px; font-size: 11px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+    .nav-links a { white-space: nowrap; }
     .signal-label { font-size: 10px; }
     .signal-label.left { left: 12px; }
     .signal-label.right { right: 12px; }
     header { padding-top: 64px; }
     section { padding-top: 64px; }
+  }
+  /* Narrow phones: Research sits right below Work, so drop its link to keep the rest on one line */
+  @media (max-width: 520px) {
+    .nav-links a[href="#research"] { display: none; }
   }
 </style>
 </head>
