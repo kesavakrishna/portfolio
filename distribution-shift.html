@@ -3,314 +3,173 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>What Distribution Shift Looks Like in a Production RAG System — Kesava Kondepudi</title>
-<meta name="description" content="A RAG assistant got worse in production while every service stayed up. What I noticed, what the team changed, and what it taught me about testing AI systems.">
+<title>Our assistant got worse, and nothing broke · Kesava Sai Krishna Kondepudi</title>
+<meta name="description" content="An AI assistant I worked on started giving worse answers while every service stayed up. What I noticed, what the team changed, and what I took from it.">
 <link rel="canonical" href="https://kesava.vercel.app/distribution-shift.html">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#F3F5F8">
+
+<!-- Link previews (LinkedIn, Slack, iMessage, X) -->
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://kesava.vercel.app/distribution-shift.html">
-<meta property="og:title" content="What distribution shift looks like in a production RAG system">
-<meta property="og:description" content="A RAG assistant got worse in production while every service stayed up. What I noticed, and what it taught me.">
+<meta property="og:title" content="Our assistant got worse, and nothing broke">
+<meta property="og:description" content="An AI assistant I worked on started giving worse answers while every service stayed up. What I noticed, and what I took from it.">
 <meta property="og:image" content="https://kesava.vercel.app/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Hi, I'm Kesava. Below it, a wobbly line that settles into a heartbeat trace.">
 <meta name="twitter:card" content="summary_large_image">
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
 <style>
   :root {
     --paper: #F3F5F8;
     --ink: #101B2D;
     --muted: #56677D;
     --cobalt: #1F4FE0;
-    --amber: #D98A1F;
     --line: #D5DDE7;
-    --card: #FFFFFF;
   }
 
   * { margin: 0; padding: 0; box-sizing: border-box; }
 
-  html { scroll-behavior: smooth; scroll-padding-top: 72px; }
-
   body {
-    background: var(--paper);
+    background: #fff;
     color: var(--ink);
-    font-family: 'Source Serif 4', Georgia, serif;
-    font-size: 17.5px;
-    line-height: 1.75;
+    font: 19px/1.7 'Source Serif 4', Georgia, serif;
     -webkit-font-smoothing: antialiased;
   }
 
   ::selection { background: var(--cobalt); color: #fff; }
 
-  a { color: var(--cobalt); text-decoration: none; }
-  a:hover { text-decoration: underline; text-underline-offset: 3px; }
-  a:focus-visible {
-    outline: 2px solid var(--cobalt);
-    outline-offset: 3px;
-    border-radius: 2px;
-  }
+  a { color: var(--cobalt); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  a:hover { text-decoration-thickness: 2px; }
+  a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 2px; }
 
-  .mono {
-    font-family: 'IBM Plex Mono', ui-monospace, monospace;
-    font-size: 12px;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
+  .wrap { max-width: 1000px; margin: 0 auto; padding: 0 28px; }
+  .small { font-size: 16px; line-height: 1.5; color: var(--muted); }
 
+  /* Same nav as the homepage */
   nav {
     position: sticky;
     top: 0;
     z-index: 10;
-    background: color-mix(in srgb, var(--paper) 88%, transparent);
-    backdrop-filter: blur(8px);
+    background: var(--paper);
     border-bottom: 1px solid var(--line);
+    font-size: 18px;
+    line-height: 1.65;
   }
-  .nav-inner {
-    max-width: 1080px;
-    margin: 0 auto;
-    padding: 0 28px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    height: 58px;
-  }
-  .nav-name {
-    font-family: 'Archivo Black', sans-serif;
-    font-size: 15px;
-    letter-spacing: 0.02em;
-    color: var(--ink);
-  }
-  .nav-name span { color: var(--cobalt); }
-  .nav-links { display: flex; gap: 26px; }
-  .nav-links a { color: var(--muted); }
-  .nav-links a:hover { color: var(--cobalt); text-decoration: none; }
+  nav .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 24px; }
+  nav a { padding: 16px 0; color: var(--ink); text-decoration: none; }
+  nav a:hover { color: var(--cobalt); text-decoration: underline; }
+  nav .name { font-weight: 600; }
+  nav .links { display: flex; gap: 28px; }
 
-  .wrap {
-    max-width: 720px;
-    margin: 0 auto;
-    padding: 0 28px;
-  }
+  /* Date on the left, text on the right, lined up with the homepage */
+  main.wrap { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 0 60px; padding-top: 72px; padding-bottom: 96px; }
+  h1 { font: 400 clamp(32px, 5vw, 46px)/1.12 'Archivo Black', 'Arial Black', sans-serif; letter-spacing: -0.015em; margin-bottom: 32px; }
+  h2 { font-size: 24px; font-weight: 600; line-height: 1.3; margin: 44px 0 10px; }
+  p + p { margin-top: 18px; }
+  .end { margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--line); }
+  main > .small { padding-top: 12px; }
 
-  article { padding: 80px 0 40px; }
-
-  .eyebrow {
-    color: var(--cobalt);
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 22px;
-  }
-  .eyebrow::before {
-    content: "";
-    width: 34px;
-    height: 2px;
-    background: var(--cobalt);
-    display: inline-block;
-  }
-
-  h1 {
-    font-family: 'Archivo Black', sans-serif;
-    font-size: clamp(28px, 5vw, 42px);
-    line-height: 1.08;
-    letter-spacing: -0.01em;
-    text-transform: uppercase;
-  }
-
-  .meta { color: var(--muted); margin: 20px 0 0; }
-
-  .lede {
-    margin-top: 36px;
-    font-size: 19px;
-    color: var(--muted);
-  }
-  .lede strong { color: var(--ink); font-weight: 600; }
-
-  article h2 {
-    font-family: 'Archivo Black', sans-serif;
-    font-size: 19px;
-    text-transform: uppercase;
-    letter-spacing: 0.01em;
-    margin: 52px 0 18px;
-    display: flex;
-    align-items: baseline;
-    gap: 12px;
-  }
-  article h2 .hn { color: var(--cobalt); font-weight: 400; }
-
-  article p { margin-bottom: 22px; }
-  article p strong { font-weight: 600; }
-
-  article ul { margin: 0 0 22px; padding-left: 24px; }
-  article li { margin-bottom: 12px; }
-  article li::marker { color: var(--cobalt); }
-  article li strong { font-weight: 600; }
-
-  .callout {
-    border: 1px solid var(--line);
-    border-left: 3px solid var(--amber);
-    background: var(--card);
-    padding: 18px 24px;
-    margin: 30px 0;
-    font-size: 18.5px;
-    font-style: italic;
-  }
-
-  .endnote {
-    margin-top: 48px;
-    border-top: 1px solid var(--line);
-    padding-top: 24px;
-    color: var(--muted);
-    font-size: 15.5px;
-  }
-
-  footer {
-    border-top: 1px solid var(--line);
-    margin-top: 40px;
-    padding: 24px 0 36px;
-  }
-  .footer-inner {
-    max-width: 720px;
-    margin: 0 auto;
-    padding: 0 28px;
-    display: flex;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 10px;
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: 11.5px;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--muted);
-  }
-
-  @media (max-width: 860px) {
-    article { padding-top: 56px; }
-    .nav-links { gap: 14px; font-size: 11px; }
+  @media (max-width: 760px) {
+    nav { position: static; }
+    nav .wrap { padding-top: 8px; padding-bottom: 4px; }
+    nav a { padding: 8px 0; }
+    nav .links { gap: 18px; font-size: 17px; }
+    .wrap { padding: 0 20px; }
+    main.wrap { grid-template-columns: minmax(0, 1fr); gap: 12px; padding-top: 40px; }
+    main > .small { padding-top: 0; }
+    body { font-size: 18px; }
   }
 </style>
 </head>
 <body>
 
 <nav>
-  <div class="nav-inner">
-    <a href="index.html" class="nav-name">KESAVA<span>.</span></a>
-    <div class="nav-links mono">
-      <a href="index.html#work">Work</a>
+  <div class="wrap">
+    <a href="index.html" class="name">Kesava Sai Krishna Kondepudi</a>
+    <div class="links">
       <a href="index.html#projects">Projects</a>
-      <a href="index.html#notes">Notes</a>
+      <a href="index.html#work">Work</a>
+      <a href="index.html#writing">Writing</a>
       <a href="index.html#contact">Contact</a>
     </div>
   </div>
 </nav>
 
-<main>
-<article>
-  <div class="wrap">
-    <p class="eyebrow mono">Notes · 01 · Post-mortem</p>
-    <h1>What distribution shift looks like in a production RAG system</h1>
-    <p class="meta mono">July 2026 · revised Dec 2026 · ≈4 min · RADEX, Bilvantis Technologies</p>
-
-    <p class="lede">
-      For a couple of months at Bilvantis I worked on <strong>RADEX</strong>, a
-      RAG assistant that client companies connected to their own documents and
-      databases, so their teams could ask questions in plain language. Under the hood it used Milvus for vector search, hybrid
-      retrieval over documents, and a text-to-SQL agent for the structured
-      side. My part was cross-session memory: saving short summaries of past
-      conversations and pulling them back in when they were relevant to a new
-      question.
+<main class="wrap">
+  <p class="small">July 2026, revised December 2026</p>
+  <article>
+    <h1>Our assistant got worse, and nothing broke</h1>
+    <p>
+      For a couple of months at Bilvantis I worked on RADEX, an AI assistant that
+      client companies connected to their own documents and databases, so their
+      teams could ask questions in plain language. My part was its memory: saving
+      short summaries of past conversations and bringing them back when a new
+      question needed them.
     </p>
     <p>
-      While I was on it, the answers got worse in production, and nothing in
-      the logs said so. This is a short account of what that looked like, what
-      I noticed, and what I took from it. The fix itself was the team's work,
-      and my part in it was small.
+      While I was on it, the answers got worse. The services were up, response
+      times were normal, and nothing in the logs said anything was wrong. This is
+      what I noticed, what the team changed, and what I took from it. The fix was
+      the team’s work, and my part in it was small.
     </p>
 
-    <h2><span class="hn mono">01</span>Nothing crashed</h2>
+    <h2>Why nothing showed up</h2>
     <p>
-      The first thing to understand about RAG failures is that the
-      infrastructure has no opinion about quality. Vector search always returns
-      the top-k nearest neighbors, but <em>nearest</em> is not
-      <em>relevant</em>, and cosine similarity has no threshold at which it
-      admits defeat. The language model then does what language models do:
-      writes a fluent, confident answer from whatever context it was handed.
-      Every component reports success. The answer is simply worse.
+      RADEX is what’s called a RAG system (retrieval-augmented generation). When
+      you ask it something, it first searches for the passages closest to your
+      question. Then a language model writes an answer from those passages.
     </p>
     <p>
-      So the system didn't fail the way software usually fails. Latency was
-      normal and the services were up. A drop in answer quality doesn't throw
-      an error.
-    </p>
-    <div class="callout">
-      The only metric that was really failing was one we weren't watching
-      closely enough.
-    </div>
-
-    <h2><span class="hn mono">02</span>What I noticed</h2>
-    <p>
-      The clue was in our monitoring, in the questions themselves. The
-      questions real users asked in production were <strong>longer and more
-      conversational</strong> than the ones we had tested with in development
-      and QA.
-    </p>
-    <p>
-      That difference is a plain case of distribution shift: the system was
-      checked on one kind of input and then met another. And the new kind of
-      question exposed a weakness in retrieval that our test questions had
-      missed.
+      The search always returns something. Even if none of it is a good match, the
+      model will still write a confident answer from it. So when the search picks
+      the wrong passages, every part of the system reports that it worked. The
+      answer is just worse.
     </p>
 
-    <h2><span class="hn mono">03</span>What the team changed</h2>
+    <h2>What I noticed</h2>
     <p>
-      The team fixed it by narrowing what each question searched.
+      The clue was in our monitoring, in the questions themselves. Real people
+      were asking longer, chattier questions than the ones we had used for
+      testing.
     </p>
     <p>
-      None of this is clever, which is partly the point. The fix was ordinary.
-      What was missing was a habit: treating deployment as the
-      <em>start</em> of testing rather than the end of it, and checking that
-      the questions we test with still look like the questions people
-      actually ask.
+      There’s a name for this: distribution shift. You test a system on one kind
+      of input, and then it meets another. The new kind of question exposed a
+      weakness in the search that our test questions had missed.
     </p>
 
-    <h2><span class="hn mono">04</span>Why it stuck with me</h2>
+    <h2>What the team changed</h2>
     <p>
-      A test set is a snapshot, and production keeps moving. I watched that
-      gap open in a real system with real users, and the tools I had for
-      understanding <em>why</em> behavior changed were blunt: logs, score
-      distributions and reading conversations one at a time.
-    </p>
-    <p>
-      That's a big part of why I'm now doing an MS in Data Science at CU
-      Boulder, and why my projects since then have the same shape: say what a
-      method should do before running it, test it on data it hasn't seen, and
-      report the result even when it's no. "The answers got worse" should be
-      something you can measure and explain, not something you hear about
-      later.
-    </p>
-    <p>
-      The waveform on my homepage starts as noise and resolves into a clean
-      signal. The honest version of that story is that in production, the
-      resolving is never finished. The noise always comes back. The systems
-      worth building are the ones that notice.
+      The team narrowed what each question searched. It was an ordinary fix. What
+      we had been missing was a habit: checking, after launch, that the questions
+      we test with still look like the questions people ask.
     </p>
 
-    <p class="endnote">
-      If you work on reliability, evaluation or interpretability and want to
-      compare notes, email me at <a href="mailto:kesavakrishna91@gmail.com">kesavakrishna91@gmail.com</a>.
-      More of my work is on the <a href="index.html">homepage</a>.
+    <h2>What I took from it</h2>
+    <p>
+      The tools I had for working out why the answers had changed were pretty
+      blunt: logs, score distributions, and reading conversations one at a time.
+      That’s a big part of why I’m doing a master’s now.
     </p>
-  </div>
-</article>
+    <p>
+      It’s also why <a href="index.html#projects">my projects</a> since then work
+      the way they do. I try to say what a method should do before I run it, test
+      it on data it hasn’t seen, and report the result even when it’s no. If a
+      system’s answers get worse, I want to be able to measure that and explain
+      it.
+    </p>
+
+    <p class="small end">
+      If you work on this kind of problem and want to compare notes, email me at
+      <a href="mailto:kesavakrishna91@gmail.com">kesavakrishna91@gmail.com</a>.
+    </p>
+  </article>
 </main>
-
-<footer>
-  <div class="footer-inner">
-    <span>© 2026 Kesava Sai Krishna Kondepudi</span>
-    <span><a href="index.html#notes">← All notes</a></span>
-  </div>
-</footer>
 
 </body>
 </html>
