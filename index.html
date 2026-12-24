@@ -460,8 +460,8 @@
           I built cross-session memory for RADEX, a RAG assistant shared by many
           clients. I also spotted in our monitoring that answer quality dropped in
           production, because real questions were longer and chattier than our
-          test questions. The team fixed it by keeping each client's data more
-          strictly separated in Milvus.
+          test questions. The team fixed it by narrowing what each question
+          searched.
         </p>
         <div class="tags">
           <span class="tag">RAG</span><span class="tag">Milvus</span><span class="tag">Memory</span>
@@ -506,10 +506,10 @@
       <div>
         <h3>A Deep Learning Based Approach for Cardiovascular Monitoring Using Seismocardiogram Signals</h3>
         <p>
-          We used a CycleGAN to turn seismocardiogram (SCG) signals, the chest
-          vibrations from each heartbeat, into ECG signals. <em>This paper is the
-          waveform drawn above.</em> In 2026 I rebuilt it in PyTorch and tested it
-          on people the model had never seen (<a href="https://github.com/kesavakrishna/scg2ecg" target="_blank" rel="noopener">scg2ecg</a>).
+          Turning seismocardiogram (SCG) signals, the chest vibrations from each
+          heartbeat, into ECG signals. <em>That idea is the waveform drawn
+          above.</em> It built on an earlier model. In 2026 I rebuilt
+          that model in PyTorch and tested new ones on people they had never seen (<a href="https://github.com/kesavakrishna/scg2ecg" target="_blank" rel="noopener">scg2ecg</a>).
         </p>
       </div>
       <a class="pub-link" href="https://doi.org/10.1109/ICPEEV58650.2023.10391941" target="_blank" rel="noopener">DOI ↗</a>
@@ -521,8 +521,8 @@
         <p>
           We compared machine learning models on predicting whether Southeast Asian
           stock indexes go up or down, over 11 years of data. Presented at the 9th
-          Pan-IIM World Management Conference, IIM Sambalpur. I've since re-tested
-          the setup with data it couldn't peek at (<a href="https://github.com/kesavakrishna/asean-ml-forecasting" target="_blank" rel="noopener">asean-ml-forecasting</a>).
+          Pan-IIM World Management Conference, IIM Sambalpur. In 2026 I tested the
+          same question again from scratch (<a href="https://github.com/kesavakrishna/asean-ml-forecasting" target="_blank" rel="noopener">asean-ml-forecasting</a>).
         </p>
       </div>
       <a class="pub-link" href="https://doi.org/10.5750/jpm.v18i1.2119" target="_blank" rel="noopener">DOI ↗</a>
@@ -537,8 +537,8 @@
       <h2>Projects</h2>
     </div>
     <p class="sec-intro">
-      In each one I locked away test data or wrote down the plan before looking
-      at results, and I report the answer even when it's no.
+      In my recent projects I locked away test data or wrote down the plan before
+      looking at results, and I report the answer even when it's no.
     </p>
     <div class="proj-grid">
       <div class="proj">
@@ -550,17 +550,17 @@
       <div class="proj">
         <span class="mono">2025 – now</span>
         <h3>Reflective AI memory</h3>
-        <p>Can a small, frozen language model learn from corrections to its own mistakes? 67 small experiments on Gemma 3 4B, on one laptop GPU. Lessons the model wrote for itself broke more answers than they fixed. A checked memory of corrected facts did work, but one planted record could flip most of the answers the model knew.</p>
+        <p>Can a small, frozen language model learn from corrections to its own mistakes? 67 small experiments on Gemma 3 4B, on one laptop GPU. Lessons the model wrote for itself broke more answers than they fixed. A checked memory of corrected facts did work, but a planted false one made it give up 93% of answers it knew. From the fourth experiment on, I wrote down my predictions first.</p>
         <a class="proj-link mono" href="https://github.com/kesavakrishna/reflective_ai" target="_blank" rel="noopener">Repo ↗</a>
       </div>
       <div class="proj">
-        <span class="mono">2026 · Rebuild of my IEEE paper</span>
+        <span class="mono">2026 · The model behind my IEEE paper</span>
         <h3>SCG to ECG, tested honestly</h3>
-        <p>On the original setup (same person, same recording), simply pasting an average heartbeat at the right times scored higher than the model. On new people, a plain U-Net did as well as the GANs, and fine-tuning it on 10 seconds of a new person's data worked best.</p>
+        <p>On the original setup (same person, same recording), simply pasting an average heartbeat at the right times scored higher than the model. On new people, a plain U-Net did as well as the GANs, and fine-tuning it on 10 seconds of a new person's data worked best. Without that step, the average heartbeat beat the U-Net on the final four held-out people.</p>
         <a class="proj-link mono" href="https://github.com/kesavakrishna/scg2ecg" target="_blank" rel="noopener">Repo ↗</a>
       </div>
       <div class="proj">
-        <span class="mono">2026 · Rebuild of my JPM paper</span>
+        <span class="mono">2026 · The question from my JPM paper</span>
         <h3>ASEAN-5 forecasting, re-tested</h3>
         <p>From a market's own past prices, seven models land at about 52%, the same as always guessing the more common direction. Tomorrow's volatility is predictable, and a simple three-number model does as well as the fancier ones. Leaving out one line, a one-day lag, makes the same kind of model look 90% accurate.</p>
         <a class="proj-link mono" href="https://github.com/kesavakrishna/asean-ml-forecasting" target="_blank" rel="noopener">Repo ↗</a>
@@ -642,8 +642,9 @@
       <h2>Get in Touch</h2>
     </div>
     <p>
-      Happy to talk about any of the work here, or about research on when
-      models fail. Email is the best way to reach me.
+      I'm looking for a summer 2027 internship. Happy to talk about any of the
+      work here, or about research on when models fail. Email is the best way to
+      reach me.
     </p>
     <div class="contact-links">
       <a href="mailto:kesavakrishna91@gmail.com">✉ kesavakrishna91@gmail.com</a>

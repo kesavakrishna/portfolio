@@ -214,9 +214,8 @@
 
     <p class="lede">
       For a couple of months at Bilvantis I worked on <strong>RADEX</strong>, a
-      RAG assistant shared by many clients. Each client connected its own
-      documents and databases, and their teams asked questions in plain
-      language. Under the hood it used Milvus for vector search, hybrid
+      RAG assistant that client companies connected to their own documents and
+      databases, so their teams could ask questions in plain language. Under the hood it used Milvus for vector search, hybrid
       retrieval over documents, and a text-to-SQL agent for the structured
       side. My part was cross-session memory: saving short summaries of past
       conversations and pulling them back in when they were relevant to a new
@@ -259,14 +258,13 @@
     <p>
       That difference is a plain case of distribution shift: the system was
       checked on one kind of input and then met another. And the new kind of
-      question exposed something our test questions never did, which was that
-      retrieval didn't keep each client's data separate strictly enough.
+      question exposed a weakness in retrieval that our test questions had
+      missed.
     </p>
 
     <h2><span class="hn mono">03</span>What the team changed</h2>
     <p>
-      The team fixed it by using strict partition-key isolation in Milvus, so
-      a question only ever searched its own client's data.
+      The team fixed it by narrowing what each question searched.
     </p>
     <p>
       None of this is clever, which is partly the point. The fix was ordinary.

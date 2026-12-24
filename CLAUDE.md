@@ -2,19 +2,27 @@
 
 Personal portfolio site. Single static HTML file, deployed on Vercel via GitHub integration (push to `main` = auto-deploy).
 
+This file is public on GitHub. Anything private goes in `CLAUDE.local.md`, which is gitignored.
+
 ## Owner context
 
-- First-year MS in Data Science at CU Boulder (Aug 2026 – Apr 2028). Lives in Boulder, Colorado.
+- First-year MS in Data Science at CU Boulder (Aug 2026 – Apr 2028). Lives in Boulder, Colorado, open to relocating.
+- Looking for a summer 2027 internship. Long-term goal: research engineering. Main interest: working out when AI systems are wrong.
 - Before that: Bilvantis Technologies, Hyderabad, Mar 2024 – Jun 2026 (AI/ML intern Mar–Jun 2024, then AI engineer). Past tense for all Bilvantis work.
 - B.Tech in Electronics and Computer Engineering, Mahindra University, Hyderabad, 2020–2024.
-- Long-term goal: research engineering. Main interest: working out when AI systems are wrong.
-- **Keep the site's facts in line with his LinkedIn (rewritten Dec 2026, About text in his own words).** Only claim what he did himself:
-  - Tiggo: sole AI engineer + main backend engineer (team of 7). Site analysis 4–5 days → under an hour, 5 pilots, client showed a pilot report to a city council (proposed public library). RFP screening: ~30 listings/week, admin-feedback agent, admins check ~3 in 10, 90+ users.
-  - RADEX: he built cross-session memory and spotted the quality drop in monitoring (prod questions longer/chattier than test ones). The **team** fixed it (strict partition-key isolation in Milvus); his part in the fix was small. Don't say he built or fixed RADEX.
-  - P2X: he only supported it (testing schema conversion, wiring several LLM APIs). Don't use the old 95% / 70% / 60% / 25+ clients figures as his.
-  - Don't put the old "96.55% fidelity" SCG number up front; his own rebuild (scg2ecg repo) shows the original protocol was easy to beat with a baseline.
 - No Google Scholar profile yet; add the link to the Research section when he provides it.
-- Contact on site: kesavakrishna91@gmail.com · github.com/kesavakrishna · linkedin.com/in/kesava-krishna. Phone number is deliberately NOT on the site (spam) — do not add it.
+- Contact on site: kesavakrishna91@gmail.com · github.com/kesavakrishna · linkedin.com/in/kesava-krishna. The phone number is on the resume only; keep it off the web pages, since spam bots read those.
+
+## Facts to keep straight
+
+Match his current resume and LinkedIn (both rewritten Dec 2026) and each linked repo's README. If a number isn't in one of those, don't add it.
+
+- Tiggo: only AI engineer and main backend engineer, team of 7. Site reports went from 4–5 days to under an hour, 5 pilots, and the client presented one report to a city council for a proposed public library. RFP screening: about 30 listings a week, admins check about 3 in 10, 90+ users.
+- RADEX: he built the cross-session memory and noticed the quality drop in monitoring. The team made the fix.
+- P2X: a supporting role (testing, connecting LLM APIs).
+- scg2ecg: his 2023 paper built on an earlier paper's model, and the repo rebuilds that earlier model. It isn't a rebuild of his paper.
+- asean-ml-forecasting: the same question as his 2024 paper, but the repo re-tests a 2006 paper's setup. It isn't a rebuild of his paper.
+- Project results come from each repo's final test, including the ones that went badly.
 
 ## Repo structure
 
@@ -25,7 +33,7 @@ Personal portfolio site. Single static HTML file, deployed on Vercel via GitHub 
 - `favicon.svg` — small ECG-beat icon.
 - `404.html` — "Signal lost" page; Vercel serves it automatically for missing paths.
 - `README.md` — one-liner for GitHub.
-- `CLAUDE.md` — this file.
+- `CLAUDE.md` — this file. `.vercelignore` keeps all `.md` files off the deployed site.
 
 ## Design system (do not drift from this without being asked)
 
@@ -59,7 +67,7 @@ Concept: "Noisy signals in, working systems out." The hero's signature element i
 
 ## Likely next tasks
 
-- `resume.pdf` was replaced Dec 24, 2026 with his current one-page resume (it includes his US phone number, his choice). Its editable source (docx) is kept outside this repo.
+- `resume.pdf` is his current one-page resume (Dec 24, 2026). Its editable source (docx) is kept outside this repo.
 - Owner: create Google Scholar profile → add link to Research section.
 - Owner: GitHub repo descriptions (reflective_ai still has the old wording and a typo); this repo's "website" field points to portfolio-kesavakrishna.vercel.app, while the live site is kesava.vercel.app.
 - Parked: JSON-LD Person schema, sitemap.
