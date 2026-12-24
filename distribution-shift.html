@@ -4,7 +4,17 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>What Distribution Shift Looks Like in a Production RAG System — Kesava Kondepudi</title>
-<meta name="description" content="A post-mortem from RADEX, a multi-tenant enterprise RAG platform: how answer quality degraded without a single error in the logs, how we diagnosed drift in client query patterns, and what it taught me about reliability.">
+<meta name="description" content="A RAG assistant got worse in production while every service stayed up. What I noticed, what the team changed, and what it taught me about testing AI systems.">
+<link rel="canonical" href="https://kesava.vercel.app/distribution-shift.html">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://kesava.vercel.app/distribution-shift.html">
+<meta property="og:title" content="What distribution shift looks like in a production RAG system">
+<meta property="og:description" content="A RAG assistant got worse in production while every service stayed up. What I noticed, and what it taught me.">
+<meta property="og:image" content="https://kesava.vercel.app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -21,7 +31,7 @@
 
   * { margin: 0; padding: 0; box-sizing: border-box; }
 
-  html { scroll-behavior: smooth; }
+  html { scroll-behavior: smooth; scroll-padding-top: 72px; }
 
   body {
     background: var(--paper);
@@ -72,6 +82,7 @@
     letter-spacing: 0.02em;
     color: var(--ink);
   }
+  .nav-name span { color: var(--cobalt); }
   .nav-links { display: flex; gap: 26px; }
   .nav-links a { color: var(--muted); }
   .nav-links a:hover { color: var(--cobalt); text-decoration: none; }
@@ -184,42 +195,45 @@
 
 <nav>
   <div class="nav-inner">
-    <a href="index.html" class="nav-name">KESAVA<span style="color:var(--cobalt)">.</span></a>
+    <a href="index.html" class="nav-name">KESAVA<span>.</span></a>
     <div class="nav-links mono">
       <a href="index.html#work">Work</a>
+      <a href="index.html#projects">Projects</a>
       <a href="index.html#notes">Notes</a>
       <a href="index.html#contact">Contact</a>
     </div>
   </div>
 </nav>
 
+<main>
 <article>
   <div class="wrap">
-    <p class="eyebrow mono">Notes · 01 — Post-mortem</p>
+    <p class="eyebrow mono">Notes · 01 · Post-mortem</p>
     <h1>What distribution shift looks like in a production RAG system</h1>
-    <p class="meta mono">July 2026 · ≈6 min · RADEX, Bilvantis Technologies</p>
+    <p class="meta mono">July 2026 · revised Dec 2026 · ≈4 min · RADEX, Bilvantis Technologies</p>
 
     <p class="lede">
-      One of the systems I built at Bilvantis was <strong>RADEX</strong>, a
-      multi-tenant conversational AI platform: enterprise clients connect their
-      document stores and databases, and their teams ask questions in plain
-      language. Under the hood — partitioned Milvus vector stores with tenant
-      isolation, hybrid retrieval over unstructured documents, and a text-to-SQL
-      agent for the structured side. At launch it worked. Evaluations looked
-      strong, pilot clients were happy, the demo rarely missed.
+      For a couple of months at Bilvantis I worked on <strong>RADEX</strong>, a
+      RAG assistant shared by many clients. Each client connected its own
+      documents and databases, and their teams asked questions in plain
+      language. Under the hood it used Milvus for vector search, hybrid
+      retrieval over documents, and a text-to-SQL agent for the structured
+      side. My part was cross-session memory: saving short summaries of past
+      conversations and pulling them back in when they were relevant to a new
+      question.
     </p>
     <p>
-      Then, over the months that followed, it got worse — slowly, unevenly, and
-      without a single error in the logs. This is a post-mortem of that
-      degradation: what silent failure looks like in a RAG system, how we found
-      it, and why it changed what I want to work on.
+      While I was on it, the answers got worse in production, and nothing in
+      the logs said so. This is a short account of what that looked like, what
+      I noticed, and what I took from it. The fix itself was the team's work,
+      and my part in it was small.
     </p>
 
     <h2><span class="hn mono">01</span>Nothing crashed</h2>
     <p>
       The first thing to understand about RAG failures is that the
       infrastructure has no opinion about quality. Vector search always returns
-      the top-k nearest neighbors — but <em>nearest</em> is not
+      the top-k nearest neighbors, but <em>nearest</em> is not
       <em>relevant</em>, and cosine similarity has no threshold at which it
       admits defeat. The language model then does what language models do:
       writes a fluent, confident answer from whatever context it was handed.
@@ -227,130 +241,55 @@
     </p>
     <p>
       So the system didn't fail the way software usually fails. Latency was
-      normal. Uptime was fine. Retries, token counts, queue depths — all green.
-      What we had instead was a slow leak of trust: users on certain tenants
-      describing answers as "off" or "generic" — the kind of feedback that
-      arrives through account managers, not alerting systems.
+      normal and the services were up. A drop in answer quality doesn't throw
+      an error.
     </p>
     <div class="callout">
-      The only metric that was truly failing was one we weren't measuring.
+      The only metric that was really failing was one we weren't watching
+      closely enough.
     </div>
 
-    <h2><span class="hn mono">02</span>Where the shift came from</h2>
+    <h2><span class="hn mono">02</span>What I noticed</h2>
     <p>
-      "Distribution shift" sounds like one thing. In a multi-tenant RAG system
-      it is at least four, and they compound:
+      The clue was in our monitoring, in the questions themselves. The
+      questions real users asked in production were <strong>longer and more
+      conversational</strong> than the ones we had tested with in development
+      and QA.
     </p>
-    <ul>
-      <li>
-        <strong>New tenants aren't your pilot tenants.</strong> Every retrieval
-        decision — chunk sizes, hybrid weighting, prompt scaffolding — had been
-        tuned, explicitly or implicitly, against the early clients' documents
-        and the early users' questions. Each new tenant brought new vocabulary,
-        new document formats, a new mix of question types. The system they got
-        was optimized for someone else.
-      </li>
-      <li>
-        <strong>Corpora drift under you.</strong> A knowledge base is not a
-        dataset; it's a stream. Documents added months after launch didn't look
-        like the documents the chunking strategy was designed around, and the
-        embedding space quietly filled with material the original design never
-        saw.
-      </li>
-      <li>
-        <strong>Users adapt.</strong> Early users ask cautious, keyword-shaped
-        questions. Once they trust the system, they ask real ones: compound,
-        conversational, full of internal shorthand. The queries evolve
-        precisely <em>because</em> the system worked at first.
-      </li>
-      <li>
-        <strong>The routing boundary moves.</strong> RADEX answered from
-        documents or from SQL, and a router chose which. As the mix of incoming
-        questions shifted, routing decisions tuned on the old mix began to
-        misfire on the new one — failures that look like retrieval problems but
-        aren't.
-      </li>
-    </ul>
     <p>
-      The common thread: we had optimized against a snapshot, and production is
-      a stream.
+      That difference is a plain case of distribution shift: the system was
+      checked on one kind of input and then met another. And the new kind of
+      question exposed something our test questions never did, which was that
+      retrieval didn't keep each client's data separate strictly enough.
     </p>
 
-    <!-- REVIEW (owner): sections 03 and 04 are reconstructed from the one-line
-         summary on the homepage ("diagnosed and fixed production failures caused
-         by distribution shift in client query patterns"). Replace the general
-         statements below with what you actually observed and did — a real
-         (anonymized) example query, the specific signal that cracked the
-         diagnosis, the fix that moved the needle — before treating this page
-         as final. It reads fine as-is, but specifics will make it 10x stronger. -->
-
-    <h2><span class="hn mono">03</span>Diagnosing what you can't grep for</h2>
+    <h2><span class="hn mono">03</span>What the team changed</h2>
     <p>
-      There is no stack trace for "the answers got worse." Looking at outputs
-      told us little — a bad answer doesn't say <em>why</em> it's bad. The
-      signal was upstream, in the retrieval layer: how similarity scores
-      distributed per tenant and how those distributions moved over time; how
-      much retrieved sets churned for near-identical queries; how often the
-      router sent questions across the document/SQL boundary.
+      The team fixed it by using strict partition-key isolation in Milvus, so
+      a question only ever searched its own client's data.
     </p>
     <p>
-      And beneath all the aggregates, the most useful practice was the least
-      glamorous one: reading transcripts. One conversation at a time, tenant by
-      tenant, until the pattern showed itself. The diagnosis, once we could
-      state it plainly, was simple: <strong>the queries the system was receiving
-      no longer looked like the queries it had been tuned and evaluated
-      on</strong> — and they had drifted differently for each tenant.
+      None of this is clever, which is partly the point. The fix was ordinary.
+      What was missing was a habit: treating deployment as the
+      <em>start</em> of testing rather than the end of it, and checking that
+      the questions we test with still look like the questions people
+      actually ask.
     </p>
 
-    <h2><span class="hn mono">04</span>What actually fixed it</h2>
+    <h2><span class="hn mono">04</span>Why it stuck with me</h2>
     <p>
-      The fixes were less dramatic than the diagnosis, and the durable ones were
-      as much process as code:
-    </p>
-    <ul>
-      <li>
-        <strong>Per-tenant evaluation sets</strong>, refreshed from real
-        (anonymized) production queries and run like regression tests — so
-        quality became a number that could go red before a client said
-        anything.
-      </li>
-      <li>
-        <strong>Monitoring the input distribution</strong>, not just system
-        health. If this month's queries don't resemble last month's, that is an
-        alert — even when every service is up.
-      </li>
-      <li>
-        <strong>Treating retrieval quality as a first-class production
-        metric</strong>, with the same seriousness as latency or uptime.
-      </li>
-      <li>
-        <strong>Targeted changes over global re-tuning</strong> — adjusting
-        chunking and routing where the evidence pointed, tenant by tenant,
-        rather than reshuffling the whole system on instinct.
-      </li>
-    </ul>
-    <p>
-      None of this is research-grade novelty — which is partly the point. The
-      engineering discipline that catches distribution shift is ordinary. What's
-      missing, mostly, is the habit of treating deployment as the
-      <em>start</em> of evaluation rather than the end of it.
-    </p>
-
-    <h2><span class="hn mono">05</span>Why this sent me back to school</h2>
-    <p>
-      A benchmark is a photograph; production is weather. The gap between how
-      models evaluate and how they behave months into deployment is, I think,
-      one of the most consequential and understudied parts of the stack. I
-      watched that gap open in a real system with real users — and the tools I
-      had for understanding <em>why</em> behavior changed were embarrassingly
-      blunt: score distributions and transcripts. Statistics and squinting.
+      A test set is a snapshot, and production keeps moving. I watched that
+      gap open in a real system with real users, and the tools I had for
+      understanding <em>why</em> behavior changed were blunt: logs, score
+      distributions and reading conversations one at a time.
     </p>
     <p>
-      That's the itch behind my next step. In Fall 2026 I'm starting an MS in
-      Data Science at CU Boulder, aiming at research on reliability under
-      distribution shift and on interpretability — because "the answers got
-      worse" should be a measurable, explainable, attributable event, not a
-      vibe reported by account managers.
+      That's a big part of why I'm now doing an MS in Data Science at CU
+      Boulder, and why my projects since then have the same shape: say what a
+      method should do before running it, test it on data it hasn't seen, and
+      report the result even when it's no. "The answers got worse" should be
+      something you can measure and explain, not something you hear about
+      later.
     </p>
     <p>
       The waveform on my homepage starts as noise and resolves into a clean
@@ -360,13 +299,13 @@
     </p>
 
     <p class="endnote">
-      If you work on reliability, evaluation, or interpretability and want to
-      compare notes — <a href="mailto:kesavakrishna91@gmail.com">kesavakrishna91@gmail.com</a>.
-      More about the systems mentioned here is on the
-      <a href="index.html">homepage</a>.
+      If you work on reliability, evaluation or interpretability and want to
+      compare notes, email me at <a href="mailto:kesavakrishna91@gmail.com">kesavakrishna91@gmail.com</a>.
+      More of my work is on the <a href="index.html">homepage</a>.
     </p>
   </div>
 </article>
+</main>
 
 <footer>
   <div class="footer-inner">

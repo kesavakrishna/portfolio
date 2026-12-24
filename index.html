@@ -3,8 +3,23 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Kesava Sai Krishna Kondepudi — AI Engineer</title>
-<meta name="description" content="AI engineer building production LLM systems — enterprise RAG, multi-agent orchestration, geospatial intelligence. Published in IEEE ICPEEV and the Journal of Prediction Markets. MS Data Science @ CU Boulder, Fall 2026.">
+<title>Kesava Sai Krishna Kondepudi · MS Data Science at CU Boulder</title>
+<meta name="description" content="I'm an MS Data Science student at CU Boulder. Before this I spent two years as an AI engineer at Bilvantis Technologies. I care most about working out when an AI system is wrong.">
+<link rel="canonical" href="https://kesava.vercel.app/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#F3F5F8">
+
+<!-- Link previews (LinkedIn, Slack, iMessage, X) -->
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://kesava.vercel.app/">
+<meta property="og:title" content="Kesava Sai Krishna Kondepudi">
+<meta property="og:description" content="MS Data Science at CU Boulder. Two years as an AI engineer at Bilvantis. Working out when AI systems are wrong.">
+<meta property="og:image" content="https://kesava.vercel.app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Kesava Sai Krishna Kondepudi, with a noisy signal turning into a clean ECG trace">
+<meta name="twitter:card" content="summary_large_image">
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -15,6 +30,7 @@
     --muted: #56677D;
     --cobalt: #1F4FE0;
     --amber: #D98A1F;
+    --amber-ink: #9A5B0B; /* darker amber for small text on light backgrounds (readable contrast) */
     --line: #D5DDE7;
     --card: #FFFFFF;
     --maxw: 1080px;
@@ -22,7 +38,7 @@
 
   * { margin: 0; padding: 0; box-sizing: border-box; }
 
-  html { scroll-behavior: smooth; }
+  html { scroll-behavior: smooth; scroll-padding-top: 72px; } /* so the sticky nav doesn't cover section titles */
 
   body {
     background: var(--paper);
@@ -77,6 +93,7 @@
     letter-spacing: 0.02em;
     color: var(--ink);
   }
+  .nav-name span { color: var(--cobalt); }
   .nav-links { display: flex; gap: 26px; }
   .nav-links a { color: var(--muted); }
   .nav-links a:hover { color: var(--cobalt); text-decoration: none; }
@@ -195,7 +212,7 @@
     font-family: 'IBM Plex Mono', monospace;
     font-size: 12px;
     letter-spacing: 0.05em;
-    color: var(--amber);
+    color: var(--amber-ink);
   }
   .card p { font-size: 15.5px; color: var(--muted); flex: 1; }
   .tags { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -248,7 +265,7 @@
   .pub-link { white-space: nowrap; font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; }
 
   /* Projects strip */
-  .proj-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .proj-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 32px 40px; }
   .proj {
     border-left: 2px solid var(--cobalt);
     padding-left: 20px;
@@ -257,6 +274,8 @@
   .proj p { font-size: 14.5px; color: var(--muted); }
   .proj .mono { color: var(--muted); display: block; margin-bottom: 8px; }
   .proj-link { display: inline-block; margin-top: 12px; font-size: 12px; }
+  .proj p strong { color: var(--ink); font-weight: 600; }
+  .pub p a { white-space: nowrap; }
 
   /* Next */
   .next-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 48px; align-items: start; }
@@ -271,7 +290,7 @@
     align-items: baseline;
   }
   .focus-item:last-child { border-bottom: none; }
-  .focus-item .mono { color: var(--amber); min-width: 52px; }
+  .focus-item .mono { color: var(--amber-ink); min-width: 52px; }
   .focus-item span:last-child { font-size: 15.5px; }
 
   /* Contact */
@@ -298,7 +317,7 @@
 
   footer {
     background: var(--ink);
-    color: #5F7089;
+    color: #8A94A6;
     padding: 0 0 36px;
   }
   .footer-inner {
@@ -318,8 +337,13 @@
     .next-grid { grid-template-columns: 1fr; }
     .proj-grid { grid-template-columns: 1fr; }
     .also-item { grid-template-columns: 1fr; gap: 4px; }
-    .nav-links { gap: 12px; font-size: 11px; }
-    .nav-links a:nth-child(4), .nav-links a:nth-child(5) { display: none; }
+    .pub .pub-link { justify-self: start; }
+    .wrap { padding: 0 20px; }
+    .nav-inner { gap: 16px; }
+    .nav-links { gap: 14px; font-size: 11px; overflow-x: auto; scrollbar-width: none; }
+    .signal-label { font-size: 10px; }
+    .signal-label.left { left: 12px; }
+    .signal-label.right { right: 12px; }
     header { padding-top: 64px; }
     section { padding-top: 64px; }
   }
@@ -329,29 +353,28 @@
 
 <nav id="top">
   <div class="wrap nav-inner">
-    <a href="#top" class="nav-name">KESAVA<span style="color:var(--cobalt)">.</span></a>
+    <a href="#top" class="nav-name">KESAVA<span>.</span></a>
     <div class="nav-links mono">
       <a href="#work">Work</a>
       <a href="#research">Research</a>
-      <a href="#notes">Notes</a>
       <a href="#projects">Projects</a>
-      <a href="#next">Next</a>
+      <a href="#notes">Notes</a>
       <a href="#contact">Contact</a>
     </div>
   </div>
 </nav>
 
+<main>
 <header>
   <div class="wrap">
-    <p class="hero-eyebrow mono">AI Engineer · Hyderabad → Boulder</p>
+    <p class="hero-eyebrow mono">MS Data Science · CU Boulder</p>
     <h1>Noisy signals in.<br><span class="accent">Working systems</span> out.</h1>
     <p class="hero-sub">
-      I'm <strong>Kesava Sai Krishna Kondepudi</strong> — an AI engineer with
-      two peer-reviewed publications who spent two years building production LLM
-      systems at Bilvantis Technologies: enterprise RAG platforms, multi-agent
-      workflows, and geospatial intelligence used by 90+ users across 25+ clients.
-      I care about AI that stays reliable when the real world drifts from the
-      training data. Starting an MS in Data Science at CU Boulder, Fall 2026.
+      I'm <strong>Kesava Sai Krishna Kondepudi</strong>, a first-year MS Data Science
+      student at CU Boulder. Before this, I spent two years as an AI engineer at
+      Bilvantis Technologies in Hyderabad, mostly building Tiggo, a platform that
+      turns a street address into a full site report. The part I care about most
+      is working out when an AI system is wrong.
     </p>
   </div>
 
@@ -377,8 +400,8 @@
         L 1014 82 Q 1028 62 1042 82
         L 1200 82" />
     </svg>
-    <span class="signal-label mono left">Input · Seismocardiogram (noisy)</span>
-    <span class="signal-label mono right">Output · ECG · 96.55% fidelity</span>
+    <span class="signal-label mono left">Input · SCG (noisy)</span>
+    <span class="signal-label mono right">Output · ECG</span>
   </div>
 </header>
 
@@ -386,74 +409,82 @@
   <div class="wrap">
     <div class="sec-head">
       <span class="mono">Signal 01</span>
-      <h2>Production Systems</h2>
+      <h2>Work</h2>
     </div>
-    <p class="role-line mono">Bilvantis Technologies · Hyderabad · AI Engineer · Mar 2024 – Jun 2026</p>
+    <p class="role-line mono">Bilvantis Technologies · Hyderabad · AI/ML intern, then AI engineer · Mar 2024 – Jun 2026</p>
     <p class="sec-intro">
-      At Bilvantis I shipped LLM systems that enterprises depend on — where retries,
-      tenancy, cost, and <strong>distribution shift</strong> matter as much as model quality.
+      Most of my time went into Tiggo, a site-planning platform for public-space
+      projects. I was the only AI engineer and the main backend engineer on a
+      team of seven.
     </p>
     <div class="cards">
       <div class="card">
-        <h3>Tiggo — Location Intelligence</h3>
-        <span class="metric">90+ users · −60% review time</span>
+        <h3>Tiggo: address in, site report out</h3>
+        <span class="metric">4–5 days → under an hour · 5 pilots</span>
         <p>
-          Architected an end-to-end site feasibility platform fusing Google Maps,
-          environmental, traffic, and demographic data into automated revenue
-          projections — with fault-tolerant, Temporal-orchestrated ETL across 10+
-          heterogeneous APIs. Its RFP intelligence module automates document
-          parsing and relevance scoring for 90+ enterprise users.
+          I built the pipeline that takes a street address and turns it into a
+          full site report: zoning, demographics, environment, what could be
+          built there, possible funders and what it might cost. Agents pull from
+          10+ sources like the US Census, Google Maps, OpenStreetMap and Microsoft
+          Planetary Computer, so the reports rest on real data. Web search made up
+          only 10 to 15% of what they cited. The client presented one pilot report
+          to a city council for a proposed public library.
         </p>
         <div class="tags">
-          <span class="tag">Temporal</span><span class="tag">Geospatial</span><span class="tag">GCP</span>
+          <span class="tag">Python</span><span class="tag">FastAPI</span><span class="tag">Temporal</span><span class="tag">GCP</span>
         </div>
       </div>
       <div class="card">
-        <h3>RADEX — Multi-Tenant RAG</h3>
-        <span class="metric">Hybrid retrieval · Text-to-SQL</span>
+        <h3>Tiggo: RFP screening</h3>
+        <span class="metric">90+ users · admins check ~3 in 10</span>
         <p>
-          A conversational AI platform serving context-aware answers across
-          unstructured documents and structured databases, built on partitioned
-          Milvus vector stores with tenant isolation. Diagnosed and fixed
-          production failures caused by distribution shift in client query
-          patterns — the problem that shaped my research interests.
+          I led the AI design of a tool that reads about 30 scraped RFP listings
+          a week, pulls out the key details and scores how valid each one is.
+          Before each batch, an agent reads the admins' feedback and suggests
+          rule changes for them to approve. Admins went from checking every
+          listing to about 3 in 10.
         </p>
         <div class="tags">
-          <span class="tag">RAG</span><span class="tag">Milvus</span><span class="tag">Multi-Tenant</span>
+          <span class="tag">LLM extraction</span><span class="tag">Human in the loop</span>
         </div>
       </div>
       <div class="card">
-        <h3>P2X — Legacy Migration</h3>
-        <span class="metric">25+ clients · −70% migration time</span>
+        <h3>RADEX: memory for a RAG assistant</h3>
+        <span class="metric">Cross-session memory</span>
         <p>
-          An enterprise data migration platform using LLM-based code analysis and
-          automated SQL generation (95% accuracy) to move legacy Informatica
-          PowerCenter workflows to modern cloud databases — cutting migration
-          time by 70% and infrastructure costs by 60%.
+          I built cross-session memory for RADEX, a RAG assistant shared by many
+          clients. I also spotted in our monitoring that answer quality dropped in
+          production, because real questions were longer and chattier than our
+          test questions. The team fixed it by keeping each client's data more
+          strictly separated in Milvus.
         </p>
         <div class="tags">
-          <span class="tag">LLM Codegen</span><span class="tag">SQL</span><span class="tag">Cloud</span>
+          <span class="tag">RAG</span><span class="tag">Milvus</span><span class="tag">Memory</span>
         </div>
       </div>
     </div>
 
     <div class="also">
-      <div class="also-head mono">Also shipped</div>
+      <div class="also-head mono">Smaller things at Bilvantis</div>
       <div class="also-item">
-        <span class="name">LLM Test Automation</span>
-        <span class="desc">Reads Jira/ClickUp tickets and generates pytest suites, integration tests, and Postman collections — cutting manual QA effort by 50%.</span>
+        <span class="name">Anomaly detection (internship)</span>
+        <span class="desc">Combined LSTMs, autoencoders, XGBoost and Isolation Forest into one detector for transaction data where under 1% of records were anomalies. Over 95% precision and recall on held-out data. This internship turned into my full-time offer.</span>
       </div>
       <div class="also-item">
-        <span class="name">Multi-Agent BI Reports</span>
-        <span class="desc">A master agent orchestrating specialist agents across sales databases, knowledge bases, and web search into interactive visualizations.</span>
+        <span class="name">Tests from tickets</span>
+        <span class="desc">A tool that turns Jira and ClickUp tickets into pytest and Postman tests.</span>
       </div>
       <div class="also-item">
-        <span class="name">Multilingual Audio Pipeline</span>
-        <span class="desc">Whisper + AssemblyAI transcription, translation, speaker diarization, and automated Q&amp;A over a knowledge base.</span>
+        <span class="name">Secret scanner</span>
+        <span class="desc">Scans code changes for exposed secrets, for a developer assistant.</span>
       </div>
       <div class="also-item">
-        <span class="name">Git Secret Scanner</span>
-        <span class="desc">A security tool for an AI software-engineering assistant that scans diffs for exposed secrets and surfaces them for developer review.</span>
+        <span class="name">Audio pipeline</span>
+        <span class="desc">Transcription and translation with Whisper and AssemblyAI.</span>
+      </div>
+      <div class="also-item">
+        <span class="name">P2X</span>
+        <span class="desc">Supported a platform that moves legacy Informatica workflows to cloud SQL: testing the schema conversion and connecting it to several LLM APIs.</span>
       </div>
     </div>
   </div>
@@ -470,10 +501,10 @@
       <div>
         <h3>A Deep Learning Based Approach for Cardiovascular Monitoring Using Seismocardiogram Signals</h3>
         <p>
-          A CycleGAN that translates non-invasive chest-vibration (SCG) signals into
-          medical-grade ECG — 89% reconstruction fidelity in the published work, later
-          improved to 96.55% with a 4-discriminator, 2-generator CGAN. <em>This paper is
-          the waveform drawn above.</em> Presented at ICPEEV 2023, Hyderabad.
+          We used a CycleGAN to turn seismocardiogram (SCG) signals, the chest
+          vibrations from each heartbeat, into ECG signals. <em>This paper is the
+          waveform drawn above.</em> In 2026 I rebuilt it in PyTorch and tested it
+          on people the model had never seen (<a href="https://github.com/kesavakrishna/scg2ecg" target="_blank" rel="noopener">scg2ecg</a>).
         </p>
       </div>
       <a class="pub-link" href="https://doi.org/10.1109/ICPEEV58650.2023.10391941" target="_blank" rel="noopener">DOI ↗</a>
@@ -483,10 +514,10 @@
       <div>
         <h3>Forecasting ASEAN-5 Stock Index Price Movement Using Machine Learning Techniques</h3>
         <p>
-          Benchmarked 8 ML algorithms over 11 years of Southeast Asian market data
-          (2,880 trading days) with TSFresh-engineered features — AdaBoost led on AUC,
-          F1, and precision. Presented at the 9th Pan-IIM World Management Conference,
-          IIM Sambalpur.
+          We compared machine learning models on predicting whether Southeast Asian
+          stock indexes go up or down, over 11 years of data. Presented at the 9th
+          Pan-IIM World Management Conference, IIM Sambalpur. I've since re-tested
+          the setup with data it couldn't peek at (<a href="https://github.com/kesavakrishna/asean-ml-forecasting" target="_blank" rel="noopener">asean-ml-forecasting</a>).
         </p>
       </div>
       <a class="pub-link" href="https://doi.org/10.5750/jpm.v18i1.2119" target="_blank" rel="noopener">DOI ↗</a>
@@ -494,55 +525,74 @@
   </div>
 </section>
 
-<section id="notes">
+<section id="projects">
   <div class="wrap">
     <div class="sec-head">
       <span class="mono">Signal 03</span>
-      <h2>Notes</h2>
+      <h2>Projects</h2>
     </div>
     <p class="sec-intro">
-      Writing about what production systems taught me — long-form, occasional, specific.
+      In each one I locked away test data or wrote down the plan before looking
+      at results, and I report the answer even when it's no.
     </p>
-    <div class="pub">
-      <span class="mono">Post-mortem · Jul 2026</span>
-      <div>
-        <h3>What Distribution Shift Looks Like in a Production RAG System</h3>
-        <p>
-          The RADEX story: how a multi-tenant RAG platform got worse while every
-          dashboard stayed green — what silent failure looks like, how we found
-          it, and why it set my research direction. ≈6 min read.
-        </p>
+    <div class="proj-grid">
+      <div class="proj">
+        <span class="mono">Fall 2026 · The BU1LD Research Labs</span>
+        <h3>Early warning for neural PDE models</h3>
+        <p>Can a neural network that simulates physics warn that it's about to go wrong before its output visibly does? I trained a Fourier Neural Operator on 1D Burgers' equation and compared signals from inside the model with simple checks on its output, including when the physics changes. <strong>Answer: no.</strong> The inside signals didn't beat the output checks, and a plain limit on rollout length did as well as any of them.</p>
+        <a class="proj-link mono" href="https://github.com/kesavakrishna/bu1ld_labs" target="_blank" rel="noopener">Repo ↗</a>
       </div>
-      <a class="pub-link" href="distribution-shift.html">Read ↗</a>
+      <div class="proj">
+        <span class="mono">2025 – now</span>
+        <h3>Reflective AI memory</h3>
+        <p>Can a small, frozen language model learn from corrections to its own mistakes? 67 small experiments on Gemma 3 4B, on one laptop GPU. Lessons the model wrote for itself broke more answers than they fixed. A checked memory of corrected facts did work, but one planted record could flip most of the answers the model knew.</p>
+        <a class="proj-link mono" href="https://github.com/kesavakrishna/reflective_ai" target="_blank" rel="noopener">Repo ↗</a>
+      </div>
+      <div class="proj">
+        <span class="mono">2026 · Rebuild of my IEEE paper</span>
+        <h3>SCG to ECG, tested honestly</h3>
+        <p>On the original setup (same person, same recording), simply pasting an average heartbeat at the right times scored higher than the model. On new people, a plain U-Net did as well as the GANs, and fine-tuning it on 10 seconds of a new person's data worked best.</p>
+        <a class="proj-link mono" href="https://github.com/kesavakrishna/scg2ecg" target="_blank" rel="noopener">Repo ↗</a>
+      </div>
+      <div class="proj">
+        <span class="mono">2026 · Rebuild of my JPM paper</span>
+        <h3>ASEAN-5 forecasting, re-tested</h3>
+        <p>From a market's own past prices, seven models land at about 52%, the same as always guessing the more common direction. Tomorrow's volatility is predictable, and a simple three-number model does as well as the fancier ones. Leaving out one line, a one-day lag, makes the same kind of model look 90% accurate.</p>
+        <a class="proj-link mono" href="https://github.com/kesavakrishna/asean-ml-forecasting" target="_blank" rel="noopener">Repo ↗</a>
+      </div>
+    </div>
+
+    <div class="also">
+      <div class="also-head mono">Earlier</div>
+      <div class="also-item">
+        <span class="name"><a href="https://github.com/kesavakrishna/risk_analysis" target="_blank" rel="noopener">Corporate risk assessment</a></span>
+        <span class="desc">An AutoGen multi-agent system that reads financial indicators and news to build a risk matrix with mitigation ideas.</span>
+      </div>
+      <div class="also-item">
+        <span class="name"><a href="https://github.com/kesavakrishna/buy_sell_pred" target="_blank" rel="noopener">Crypto sentiment backtester</a></span>
+        <span class="desc">Tests whether the crypto Fear &amp; Greed Index works as a contrarian Bitcoin signal, with a backtest against buy-and-hold.</span>
+      </div>
     </div>
   </div>
 </section>
 
-<section id="projects">
+<section id="notes">
   <div class="wrap">
     <div class="sec-head">
       <span class="mono">Signal 04</span>
-      <h2>Independent Projects</h2>
+      <h2>Notes</h2>
     </div>
-    <div class="proj-grid">
-      <div class="proj">
-        <span class="mono">2025 – Ongoing</span>
-        <h3>Reflective AI Memory System</h3>
-        <p>A memory-augmented agent (Gemini + FAISS) with cross-session recall and semantic memory segmentation — working toward self-modeling for autonomous learning.</p>
-        <a class="proj-link mono" href="https://github.com/kesavakrishna/reflective_ai" target="_blank" rel="noopener">Repo ↗</a>
+    <div class="pub">
+      <span class="mono">Jul 2026 · revised Dec 2026</span>
+      <div>
+        <h3>What Distribution Shift Looks Like in a Production RAG System</h3>
+        <p>
+          A RAG assistant got worse in production while every service stayed up.
+          What I noticed, what the team changed, and why it pointed me toward
+          studying when AI systems are wrong. About 4 minutes.
+        </p>
       </div>
-      <div class="proj">
-        <span class="mono">2025</span>
-        <h3>Corporate Risk Assessment</h3>
-        <p>An AutoGen multi-agent system that analyzes financial indicators and scrapes news to generate ERM-aligned risk matrices with mitigation strategies.</p>
-        <a class="proj-link mono" href="https://github.com/kesavakrishna/risk_analysis" target="_blank" rel="noopener">Repo ↗</a>
-      </div>
-      <div class="proj">
-        <span class="mono">2025</span>
-        <h3>Crypto Sentiment Backtester</h3>
-        <p>A backtesting engine that tests whether the crypto Fear &amp; Greed Index works as a contrarian Bitcoin indicator — automated data pipeline, signal generation, and documented findings: the sentiment strategy returned +0.11% over a window where buy-and-hold lost 9.36%.</p>
-        <a class="proj-link mono" href="https://github.com/kesavakrishna/buy_sell_pred" target="_blank" rel="noopener">Repo ↗</a>
-      </div>
+      <a class="pub-link" href="distribution-shift.html">Read ↗</a>
     </div>
   </div>
 </section>
@@ -551,27 +601,26 @@
   <div class="wrap">
     <div class="sec-head">
       <span class="mono">Signal 05</span>
-      <h2>What's Next</h2>
+      <h2>Now</h2>
     </div>
     <div class="next-grid">
       <div>
         <p>
-          In Fall 2026 I'm moving from Hyderabad to Boulder for a full-time
-          <strong>MS in Data Science at the University of Colorado Boulder</strong> —
-          deliberately trading tooling fluency for theoretical depth. It builds
-          on a B.Tech in Electronics and Computer Engineering from Mahindra
-          University, Hyderabad (2020–2024).
+          I'm in the first year of a full-time <strong>MS in Data Science at the
+          University of Colorado Boulder</strong> (2026–2028). Before that I did a
+          B.Tech in Electronics and Computer Engineering at Mahindra University,
+          Hyderabad (2020–2024).
         </p>
         <p>
-          The goal is research engineering: bringing production-grade reliability
-          instincts to machine learning research. I've watched systems fail under
-          distribution shift in the wild; I want to understand why, make models
-          more legible, and build AI that's worthy of the trust we place in it.
+          Long term, I want to work as a research engineer. At Bilvantis I saw a
+          system get worse with no error to show for it, and I want to get better
+          at catching that: testing methods properly, and saying so when they
+          don't work.
         </p>
       </div>
       <div class="focus-list">
-        <div class="focus-item"><span class="mono">Focus</span><span>Reliability under distribution shift</span></div>
-        <div class="focus-item"><span class="mono">Focus</span><span>Mechanistic interpretability</span></div>
+        <div class="focus-item"><span class="mono">Focus</span><span>When AI systems fail, and how to tell early</span></div>
+        <div class="focus-item"><span class="mono">Focus</span><span>Interpretability</span></div>
         <div class="focus-item"><span class="mono">Focus</span><span>Time series &amp; forecasting</span></div>
         <div class="focus-item"><span class="mono">Focus</span><span>Geospatial AI</span></div>
         <div class="focus-item"><span class="mono">Track</span><span>Research engineering</span></div>
@@ -579,6 +628,7 @@
     </div>
   </div>
 </section>
+</main>
 
 <div class="contact-band" id="contact">
   <div class="wrap">
@@ -587,10 +637,8 @@
       <h2>Get in Touch</h2>
     </div>
     <p>
-      Open to conversations about production LLM systems and research
-      collaborations. From Fall 2026 I'll be at CU Boulder — and actively
-      looking for research assistantships in reliability, interpretability,
-      and time-series ML.
+      Happy to talk about any of the work here, or about research on when
+      models fail. Email is the best way to reach me.
     </p>
     <div class="contact-links">
       <a href="mailto:kesavakrishna91@gmail.com">✉ kesavakrishna91@gmail.com</a>
@@ -604,7 +652,7 @@
 <footer>
   <div class="wrap footer-inner">
     <span>© 2026 Kesava Sai Krishna Kondepudi</span>
-    <span>Hyderabad → Boulder</span>
+    <span>Boulder, Colorado</span>
   </div>
 </footer>
 
