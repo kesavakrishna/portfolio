@@ -59,7 +59,7 @@ Concept: "Noisy signals in, working systems out." The hero's signature element i
 
 ## Likely next tasks
 
-- Owner: replace `resume.pdf` with a current resume (the one in the repo is from mid-2025: old numbers, says Bilvantis "Present", no CU Boulder, and has his Indian phone number on it).
+- `resume.pdf` was replaced Dec 24, 2026 with his current one-page resume (it includes his US phone number, his choice). Its editable source (docx) is kept outside this repo.
 - Owner: create Google Scholar profile → add link to Research section.
 - Owner: GitHub repo descriptions (reflective_ai still has the old wording and a typo); this repo's "website" field points to portfolio-kesavakrishna.vercel.app, while the live site is kesava.vercel.app.
 - Parked: JSON-LD Person schema, sitemap.
