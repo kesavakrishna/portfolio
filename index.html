@@ -7,7 +7,6 @@
 <meta name="description" content="I'm a first-year MS Data Science student at CU Boulder. Before this I spent two years as an AI engineer at Bilvantis Technologies. What I care about most is working out when an AI system is wrong.">
 <link rel="canonical" href="https://kesava.vercel.app/">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<meta name="theme-color" content="#F3F5F8">
 
 <!-- Link previews (LinkedIn, Slack, iMessage, X) -->
 <meta property="og:type" content="website">
@@ -17,100 +16,57 @@
 <meta property="og:image" content="https://kesava.vercel.app/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Hi, I'm Kesava. Below it, a wobbly line that settles into a heartbeat trace.">
+<meta property="og:image:alt" content="Hi, I'm Kesava. A first-year master's student in Data Science at CU Boulder, and an AI engineer before that.">
 <meta name="twitter:card" content="summary_large_image">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
 <style>
   :root {
-    --paper: #F3F5F8;
     --ink: #101B2D;
     --muted: #56677D;
     --cobalt: #1F4FE0;
-    --line: #D5DDE7;
     --gray: #8595AA;
   }
 
   * { margin: 0; padding: 0; box-sizing: border-box; }
 
-  html { scroll-behavior: smooth; }
-  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-
   body {
-    background: #fff;
+    max-width: 708px;
+    margin: 0 auto;
+    padding: 0 24px 64px;
     color: var(--ink);
-    font: 18px/1.65 'Source Serif 4', Georgia, serif;
-    -webkit-font-smoothing: antialiased;
+    font: 19px/1.6 'Source Serif 4', Georgia, serif;
   }
-
-  ::selection { background: var(--cobalt); color: #fff; }
 
   a { color: var(--cobalt); text-decoration-thickness: 1px; text-underline-offset: 3px; }
   a:hover { text-decoration-thickness: 2px; }
   a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 2px; }
 
-  h1, h2 { font-family: 'Archivo Black', 'Arial Black', sans-serif; font-weight: 400; }
-  h3 { font-size: 22px; font-weight: 600; line-height: 1.3; margin-bottom: 8px; }
+  h1, h2, h3 { font-weight: 600; line-height: 1.25; }
   p + p { margin-top: 16px; }
-
-  .wrap { max-width: 1000px; margin: 0 auto; padding: 0 28px; }
   .small { font-size: 16px; color: var(--muted); }
 
-  /* ---------- Nav ---------- */
-  nav {
-    position: sticky;
-    top: 0;
-    z-index: 10;
-    background: var(--paper);
-    border-bottom: 1px solid var(--line);
-  }
-  nav .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 24px; }
-  nav a { padding: 16px 0; color: var(--ink); text-decoration: none; }
-  nav a:hover { color: var(--cobalt); text-decoration: underline; }
-  nav .name { font-weight: 600; }
-  nav .links { display: flex; gap: 28px; }
+  nav { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 24px; padding: 20px 0; font-size: 17px; }
+  nav .name { padding: 6px 0; color: inherit; font-weight: 600; text-decoration: none; }
+  nav .links { display: flex; gap: 18px; }
+  nav .links a { padding: 6px 0; }
 
-  /* ---------- Hello ---------- */
-  header { background: var(--paper); border-bottom: 1px solid var(--line); padding-top: 72px; }
-  h1 { font-size: clamp(42px, 8vw, 76px); line-height: 1.05; letter-spacing: -0.02em; }
-  .hello { max-width: 660px; margin-top: 24px; font-size: 21px; line-height: 1.6; }
-  .hello strong { font-weight: 600; }
-  .links-row { display: flex; flex-wrap: wrap; gap: 4px 28px; margin-top: 20px; font-size: 19px; }
+  header { padding-top: 40px; font-size: 21px; }
+  h1 { font-size: 44px; margin-bottom: 14px; }
+  .links-row { display: flex; flex-wrap: wrap; gap: 0 24px; margin-top: 14px; font-size: 19px; }
   .links-row a { padding: 6px 0; }
 
-  /* The heartbeat line: chest vibrations (SCG) settling into an ECG */
-  .strip {
-    position: relative;
-    margin-top: 48px;
-    border-top: 1px solid var(--line);
-    background:
-      repeating-linear-gradient(to right, transparent 0 39px, var(--line) 39px 40px),
-      repeating-linear-gradient(to bottom, transparent 0 39px, var(--line) 39px 40px),
-      #fff;
-  }
-  .strip svg { display: block; width: 100%; height: 160px; }
-  .strip path { fill: none; stroke: var(--cobalt); stroke-width: 2.5; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-  @media (prefers-reduced-motion: no-preference) {
-    .strip svg { animation: sweep 3s ease-in-out 0.3s both; }
-    @keyframes sweep { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
-  }
-  .caption { padding-top: 14px; }
-
-  /* ---------- Sections: title on the left, text on the right ---------- */
-  section { padding: 72px 0 0; }
-  section > .wrap { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 0 60px; }
-  h2 { font-size: 24px; line-height: 1.2; }
-  section h2 { position: sticky; top: 88px; align-self: start; padding-top: 2px; }
-  section + section > .wrap::before { content: ""; grid-column: 1 / -1; border-top: 1px solid var(--line); margin-bottom: 64px; }
-  #writing h3 { font-size: 20px; }
-  article + article, .intro + article { margin-top: 48px; }
+  section, footer { padding-top: 64px; }
+  h2 { font-size: 30px; margin-bottom: 14px; }
+  h3 { font-size: 21px; margin-bottom: 6px; }
+  article + article, .intro + article { margin-top: 40px; }
   article .small { margin-top: 12px; }
-  article[id] { scroll-margin-top: 88px; } /* sections have enough top padding to clear the sticky nav; these don't */
+  footer .small { margin-top: 40px; }
 
   /* Small bar charts. Blue is what I tested, gray is what I compared it with. */
-  .bars { width: 100%; margin-top: 20px; border-collapse: collapse; font-size: 16px; line-height: 1.35; }
+  .bars { width: 100%; margin-top: 16px; border-collapse: collapse; font-size: 16px; line-height: 1.35; }
   .bars caption { text-align: left; color: var(--muted); padding-bottom: 6px; }
   .bars th { width: 43%; padding: 5px 16px 5px 0; font-weight: 400; text-align: left; }
   .bars td { padding: 5px 0; }
@@ -120,363 +76,291 @@
     width: calc((100% - 56px) * var(--v));
     height: 14px;
     margin-right: 10px;
-    border-radius: 0 4px 4px 0;
     background: var(--gray);
     vertical-align: -1px;
   }
   .bars .mine::before { background: var(--cobalt); }
   .key { white-space: nowrap; }
-  .key::before { content: ""; display: inline-block; width: 14px; height: 14px; margin-right: 5px; border-radius: 0 4px 4px 0; background: var(--gray); vertical-align: -1px; }
+  .key::before { content: ""; display: inline-block; width: 14px; height: 14px; margin-right: 5px; background: var(--gray); vertical-align: -1px; }
   .key.mine::before { background: var(--cobalt); }
 
-  /* ---------- Contact ---------- */
-  footer { scroll-margin-top: 62px; margin-top: 96px; background: var(--ink); color: #D8E0EA; padding: 64px 0 40px; }
-  footer h2 { color: #fff; font-size: 32px; margin-bottom: 16px; }
-  footer p { max-width: 600px; }
-  footer a { color: #fff; }
-  footer .small { margin-top: 48px; color: #A9B6C7; }
-
-  @media (max-width: 760px) {
-    nav { position: static; }
-    nav .wrap { padding-top: 8px; padding-bottom: 4px; }
-    nav a { padding: 8px 0; }
-    nav .links { gap: 18px; font-size: 17px; }
-    .wrap { padding: 0 20px; }
-    header { padding-top: 48px; }
-    .hello { font-size: 19px; }
-    .strip svg { height: 120px; }
-    section { padding-top: 60px; }
-    section > .wrap { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-    section h2 { position: static; font-size: 28px; }
-    section + section > .wrap::before { margin-bottom: 40px; }
-    article[id] { scroll-margin-top: 20px; }
-    footer { scroll-margin-top: 0; }
+  @media (max-width: 600px) {
+    body { padding: 0 20px 48px; font-size: 18px; }
+    header { padding-top: 24px; font-size: 19px; }
+    h1 { font-size: 38px; }
+    section, footer { padding-top: 52px; }
   }
 </style>
 </head>
 <body>
 
 <nav>
-  <div class="wrap">
-    <a href="#top" class="name">Kesava Sai Krishna Kondepudi</a>
-    <div class="links">
-      <a href="#projects">Projects</a>
-      <a href="#work">Work</a>
-      <a href="#writing">Writing</a>
-      <a href="#contact">Contact</a>
-    </div>
+  <span class="name">Kesava Sai Krishna Kondepudi</span>
+  <div class="links">
+    <a href="#projects">Projects</a>
+    <a href="#work">Work</a>
+    <a href="#writing">Writing</a>
+    <a href="#contact">Contact</a>
   </div>
 </nav>
 
-<header id="top">
-  <div class="wrap">
-    <h1>Hi, I’m Kesava.</h1>
-    <div class="hello">
-      <p>
-        I’m a first-year master’s student in Data Science at CU Boulder. Before
-        this, I spent two years as an AI engineer at Bilvantis Technologies in
-        Hyderabad, India. What I care about most is working out when an AI
-        system is wrong.
-      </p>
-      <p><strong>I’m looking for a summer 2027 internship.</strong></p>
-    </div>
-    <div class="links-row">
-      <a href="mailto:kesavakrishna91@gmail.com">Email me</a>
-      <a href="resume.pdf">Résumé (PDF)</a>
-      <a href="https://github.com/kesavakrishna">GitHub</a>
-      <a href="https://www.linkedin.com/in/kesava-krishna/">LinkedIn</a>
-    </div>
-  </div>
-  <div class="strip" aria-hidden="true">
-    <svg viewBox="0 0 1200 160" preserveAspectRatio="none">
-      <path d="
-        M 0 82
-        L 12 78 L 20 88 L 28 74 L 36 90 L 44 70 L 52 94 L 60 66 L 68 96
-        L 76 72 L 84 88 L 92 62 L 100 100 L 108 68 L 116 92 L 124 58 L 132 104
-        L 140 66 L 148 94 L 156 60 L 164 100 L 172 70 L 180 90 L 188 64 L 196 98
-        L 204 74 L 212 86 L 220 68 L 228 94 L 236 72 L 244 88 L 252 70 L 260 92
-        L 268 76 L 276 86 L 284 74 L 292 88 L 300 78 L 310 84 L 320 78 L 330 86
-        L 340 80 L 352 84 L 364 80 L 378 84 L 392 81 L 410 83 L 430 82 L 460 82
-        L 500 82
-        L 530 82 Q 540 72 550 82 L 566 82 L 572 90 L 580 20 L 588 108 L 596 82
-        L 614 82 Q 628 62 642 82
-        L 700 82
-        L 730 82 Q 740 72 750 82 L 766 82 L 772 90 L 780 20 L 788 108 L 796 82
-        L 814 82 Q 828 62 842 82
-        L 900 82
-        L 930 82 Q 940 72 950 82 L 966 82 L 972 90 L 980 20 L 988 108 L 996 82
-        L 1014 82 Q 1028 62 1042 82
-        L 1200 82" />
-    </svg>
+<header>
+  <h1>Hi, I’m Kesava.</h1>
+  <p>
+    I’m a first-year master’s student in Data Science at CU Boulder. Before
+    this, I spent two years as an AI engineer at Bilvantis Technologies in
+    Hyderabad, India. What I care about most is working out when an AI
+    system is wrong.
+  </p>
+  <p><strong>I’m looking for a summer 2027 internship.</strong></p>
+  <div class="links-row">
+    <a href="mailto:kesavakrishna91@gmail.com">Email me</a>
+    <a href="resume.pdf">Résumé (PDF)</a>
+    <a href="https://github.com/kesavakrishna">GitHub</a>
+    <a href="https://www.linkedin.com/in/kesava-krishna/">LinkedIn</a>
   </div>
 </header>
 
 <main>
-<div class="wrap">
-  <p class="small caption">
-    A sketch of the idea in my first paper: a sensor on the chest feels each
-    heartbeat (left), and a model turns that into an ECG (right). In 2026 I went
-    back and <a href="#heartbeat">tested it again</a>.
-  </p>
-</div>
-
 <section id="about">
-  <div class="wrap">
-    <h2>About me</h2>
-    <div>
-      <p>
-        Right now I’m in my first year in Boulder. I moved here from Hyderabad in
-        2026, and I expect to finish the master’s in April 2028. My bachelor’s
-        was in Electronics and Computer Engineering, at Mahindra University.
-      </p>
-      <p>
-        Outside class I run small experiments, mostly on my own laptop, to find
-        out whether an idea really works. The main ones are below.
-      </p>
-      <p>
-        Next, I want to work as a research engineer. At Bilvantis I saw a system
-        <a href="distribution-shift.html">get worse with no error to show for it</a>,
-        and I want to get better at catching that. I’m also interested in
-        interpretability (looking inside a model to see what it’s doing),
-        forecasting, and anything with maps.
-      </p>
-      <p>
-        For fun, I’m helping make
-        <a href="https://github.com/kesavakrishna/lowlight_island">Lowlight Island</a>,
-        a co-op survival game about getting an old lighthouse lit and holding out
-        until a ship arrives.
-      </p>
-    </div>
-  </div>
+  <h2>About me</h2>
+  <p>
+    Right now I’m in my first year in Boulder. I moved here from Hyderabad in
+    2026, and I expect to finish the master’s in April 2028. My bachelor’s
+    was in Electronics and Computer Engineering, at Mahindra University.
+  </p>
+  <p>
+    Outside class I run small experiments, mostly on my own laptop, to find
+    out whether an idea really works. The main ones are below.
+  </p>
+  <p>
+    Next, I want to work as a research engineer. At Bilvantis I saw a system
+    <a href="distribution-shift.html">get worse with no error to show for it</a>,
+    and I want to get better at catching that. I’m also interested in
+    interpretability (looking inside a model to see what it’s doing),
+    forecasting, and anything with maps.
+  </p>
+  <p>
+    For fun, I’m helping make
+    <a href="https://github.com/kesavakrishna/lowlight_island">Lowlight Island</a>,
+    a co-op survival game about getting an old lighthouse lit and holding out
+    until a ship arrives.
+  </p>
 </section>
 
 <section id="projects">
-  <div class="wrap">
-    <h2>Projects</h2>
-    <div>
-      <p class="intro">
-        Each of these started with a question. I wrote down the plan or locked
-        away some test data before looking at results, and I report the answer
-        even when it’s no. In the charts, <span class="key mine">blue</span> is
-        what I was testing and <span class="key">gray</span> is what I compared it
-        with.
-      </p>
+  <h2>Projects</h2>
+  <p class="intro">
+    Each of these started with a question. I wrote down the plan or locked
+    away some test data before looking at results, and I report the answer
+    even when it’s no. In the charts, <span class="key mine">blue</span> is
+    what I was testing and <span class="key">gray</span> is what I compared it
+    with.
+  </p>
 
-      <article>
-        <h3>Can a small AI model learn from its own mistakes?</h3>
-        <p>
-          Not really, but it can look them up. I ran 67 small experiments with
-          Gemma 3 4B, a language model that fits on my laptop. Lessons it wrote
-          for itself broke more answers than they fixed. What worked was a memory
-          of corrected facts. The catch is that the model trusts that memory too
-          much: when I planted a false correction for something it already knew,
-          it gave up the right answer 93% of the time.
-        </p>
-        <table class="bars">
-          <caption>Right answers on reworded versions of questions it got wrong</caption>
-          <tr><th scope="row">Without the memory</th><td style="--v:.17">17%</td></tr>
-          <tr><th scope="row">With the memory</th><td class="mine" style="--v:.95">95%</td></tr>
-        </table>
-        <p class="small">
-          2025 to now. From the fourth experiment on, I wrote down my predictions
-          before each run. <a href="https://github.com/kesavakrishna/reflective_ai">Code and results</a>
-        </p>
-      </article>
+  <article>
+    <h3>Can a small AI model learn from its own mistakes?</h3>
+    <p>
+      Not really, but it can look them up. I ran 67 small experiments with
+      Gemma 3 4B, a language model that fits on my laptop. Lessons it wrote
+      for itself broke more answers than they fixed. What worked was a memory
+      of corrected facts. The catch is that the model trusts that memory too
+      much: when I planted a false correction for something it already knew,
+      it gave up the right answer 93% of the time.
+    </p>
+    <table class="bars">
+      <caption>Right answers on reworded versions of questions it got wrong</caption>
+      <tr><th scope="row">Without the memory</th><td style="--v:.17">17%</td></tr>
+      <tr><th scope="row">With the memory</th><td class="mine" style="--v:.95">95%</td></tr>
+    </table>
+    <p class="small">
+      2025 to now. From the fourth experiment on, I wrote down my predictions
+      before each run. <a href="https://github.com/kesavakrishna/reflective_ai">Code and results</a>
+    </p>
+  </article>
 
-      <article>
-        <h3>Can a model that imitates physics warn you before it goes wrong?</h3>
-        <p>
-          Not with the signals I tried. Neural networks can stand in for slow
-          physics simulators, but small errors pile up with every step. I checked
-          whether the numbers inside the network give an earlier warning than
-          simple checks on its output. They didn’t, and just limiting how long it
-          runs did about as well as any alarm.
-        </p>
-        <table class="bars">
-          <caption>Failures caught in time, on the physics it was trained on</caption>
-          <tr><th scope="row">Best signal inside the network</th><td class="mine" style="--v:.10">10%</td></tr>
-          <tr><th scope="row">Best check on its output</th><td style="--v:.14">14%</td></tr>
-          <tr><th scope="row">Just a time limit</th><td style="--v:.17">17%</td></tr>
-        </table>
-        <p class="small">
-          Fall 2026, for the BU1LD Research Labs. A Fourier Neural Operator on
-          Burgers’ equation. <a href="https://github.com/kesavakrishna/bu1ld_labs">Code and results</a>
-        </p>
-      </article>
+  <article>
+    <h3>Can a model that imitates physics warn you before it goes wrong?</h3>
+    <p>
+      Not with the signals I tried. Neural networks can stand in for slow
+      physics simulators, but small errors pile up with every step. I checked
+      whether the numbers inside the network give an earlier warning than
+      simple checks on its output. They didn’t, and just limiting how long it
+      runs did about as well as any alarm.
+    </p>
+    <table class="bars">
+      <caption>Failures caught in time, on the physics it was trained on</caption>
+      <tr><th scope="row">Best signal inside the network</th><td class="mine" style="--v:.10">10%</td></tr>
+      <tr><th scope="row">Best check on its output</th><td style="--v:.14">14%</td></tr>
+      <tr><th scope="row">Just a time limit</th><td style="--v:.17">17%</td></tr>
+    </table>
+    <p class="small">
+      Fall 2026, for the BU1LD Research Labs. A Fourier Neural Operator on
+      Burgers’ equation. <a href="https://github.com/kesavakrishna/bu1ld_labs">Code and results</a>
+    </p>
+  </article>
 
-      <article id="heartbeat">
-        <h3>Can you get an ECG from chest vibrations?</h3>
-        <p>
-          Yes, if you first have about ten seconds of that person’s real ECG.
-          Without that it’s hit and miss: my model beat a pasted-in average
-          heartbeat on most people I tried, then lost to it on the four I had kept
-          aside for the end. My 2023 paper built on a model that does this. For
-          this project I rebuilt that model, trained new ones, and tested them on
-          people they had never seen.
-        </p>
-        <table class="bars">
-          <caption>Match with the real ECG for the last four people (1 is perfect)</caption>
-          <tr><th scope="row">Average heartbeat, pasted in</th><td style="--v:.69">0.69</td></tr>
-          <tr><th scope="row">My model</th><td class="mine" style="--v:.60">0.60</td></tr>
-          <tr><th scope="row">My model, after ten seconds of their ECG</th><td class="mine" style="--v:.94">0.94</td></tr>
-        </table>
-        <p class="small">
-          2026. A 1D U-Net in PyTorch, on public data from PhysioNet. The match is
-          Pearson correlation.
-          <a href="https://github.com/kesavakrishna/scg2ecg">Code and results</a>
-        </p>
-      </article>
+  <article>
+    <h3>Can you get an ECG from chest vibrations?</h3>
+    <p>
+      Yes, if you first have about ten seconds of that person’s real ECG.
+      Without that it’s hit and miss: my model beat a pasted-in average
+      heartbeat on most people I tried, then lost to it on the four I had kept
+      aside for the end. My 2023 paper built on a model that does this. For
+      this project I rebuilt that model, trained new ones, and tested them on
+      people they had never seen.
+    </p>
+    <table class="bars">
+      <caption>Match with the real ECG for the last four people (1 is perfect)</caption>
+      <tr><th scope="row">Average heartbeat, pasted in</th><td style="--v:.69">0.69</td></tr>
+      <tr><th scope="row">My model</th><td class="mine" style="--v:.60">0.60</td></tr>
+      <tr><th scope="row">My model, after ten seconds of their ECG</th><td class="mine" style="--v:.94">0.94</td></tr>
+    </table>
+    <p class="small">
+      2026. A 1D U-Net in PyTorch, on public data from PhysioNet. The match is
+      Pearson correlation.
+      <a href="https://github.com/kesavakrishna/scg2ecg">Code and results</a>
+    </p>
+  </article>
 
-      <article>
-        <h3>Can machine learning predict tomorrow’s stock market?</h3>
-        <p>
-          Not which way it goes. This is the question from my 2024 paper, tested
-          again from scratch on ten Asian markets. Using past prices alone, seven
-          kinds of model did no better than always guessing the more common
-          direction. How <em>much</em> the market moves is predictable, and a
-          model with three numbers did as well as a neural network. I also left
-          out one line of code on purpose, to see how good that mistake can look.
-        </p>
-        <table class="bars">
-          <caption>Days the direction was right</caption>
-          <tr><th scope="row">Always guessing the usual direction</th><td style="--v:.52">52%</td></tr>
-          <tr><th scope="row">My models</th><td class="mine" style="--v:.52">52%</td></tr>
-          <tr><th scope="row">Five of them, with one line missing</th><td style="--v:.90">90%</td></tr>
-        </table>
-        <p class="small">
-          2026. I opened the last three and a half years of data only once, at the
-          end. <a href="https://github.com/kesavakrishna/asean-ml-forecasting">Code and results</a>
-        </p>
-      </article>
+  <article>
+    <h3>Can machine learning predict tomorrow’s stock market?</h3>
+    <p>
+      Not which way it goes. This is the question from my 2024 paper, tested
+      again from scratch on ten Asian markets. Using past prices alone, seven
+      kinds of model did no better than always guessing the more common
+      direction. How <em>much</em> the market moves is predictable, and a
+      model with three numbers did as well as a neural network. I also left
+      out one line of code on purpose, to see how good that mistake can look.
+    </p>
+    <table class="bars">
+      <caption>Days the direction was right</caption>
+      <tr><th scope="row">Always guessing the usual direction</th><td style="--v:.52">52%</td></tr>
+      <tr><th scope="row">My models</th><td class="mine" style="--v:.52">52%</td></tr>
+      <tr><th scope="row">Five of them, with one line missing</th><td style="--v:.90">90%</td></tr>
+    </table>
+    <p class="small">
+      2026. I opened the last three and a half years of data only once, at the
+      end. <a href="https://github.com/kesavakrishna/asean-ml-forecasting">Code and results</a>
+    </p>
+  </article>
 
-      <article>
-        <h3>Older and smaller</h3>
-        <p>
-          A <a href="https://github.com/kesavakrishna/risk_analysis">group of AI
-          agents</a> that drafts a risk assessment for a company, and a
-          <a href="https://github.com/kesavakrishna/buy_sell_pred">one-month
-          backtest</a> of using the crypto Fear &amp; Greed Index to time Bitcoin.
-        </p>
-      </article>
-    </div>
-  </div>
+  <article>
+    <h3>Older and smaller</h3>
+    <p>
+      A <a href="https://github.com/kesavakrishna/risk_analysis">group of AI
+      agents</a> that drafts a risk assessment for a company, and a
+      <a href="https://github.com/kesavakrishna/buy_sell_pred">one-month
+      backtest</a> of using the crypto Fear &amp; Greed Index to time Bitcoin.
+    </p>
+  </article>
 </section>
 
 <section id="work">
-  <div class="wrap">
-    <h2>Work</h2>
-    <div>
-      <p class="intro">
-        I worked at Bilvantis Technologies in Hyderabad from March 2024 to June
-        2026, first as an AI/ML intern and then as an AI engineer. Most of my time
-        went into Tiggo, a site-planning platform for public spaces. I was its
-        only AI engineer and the main backend engineer, on a team of seven.
-      </p>
+  <h2>Work</h2>
+  <p class="intro">
+    I worked at Bilvantis Technologies in Hyderabad from March 2024 to June
+    2026, first as an AI/ML intern and then as an AI engineer. Most of my time
+    went into Tiggo, a site-planning platform for public spaces. I was its
+    only AI engineer and the main backend engineer, on a team of seven.
+  </p>
 
-      <article>
-        <h3>Site reports from a street address</h3>
-        <p>
-          You give Tiggo an address and it writes a full report on the site:
-          zoning, who lives nearby, the environment, what could be built there,
-          who might fund it and what it might cost. That used to take four to five
-          days. With the pipeline I built, it took under an hour. We ran five
-          pilots, and the client presented one of the reports to a city council
-          for a proposed public library.
-        </p>
-        <p class="small">
-          Python, FastAPI, Temporal and Google Cloud. AI agents pulled the facts
-          from more than ten sources, like the US Census and Google Maps. Only 10
-          to 15% of what a report cited came from web search.
-        </p>
-      </article>
+  <article>
+    <h3>Site reports from a street address</h3>
+    <p>
+      You give Tiggo an address and it writes a full report on the site:
+      zoning, who lives nearby, the environment, what could be built there,
+      who might fund it and what it might cost. That used to take four to five
+      days. With the pipeline I built, it took under an hour. We ran five
+      pilots, and the client presented one of the reports to a city council
+      for a proposed public library.
+    </p>
+    <p class="small">
+      Python, FastAPI, Temporal and Google Cloud. AI agents pulled the facts
+      from more than ten sources, like the US Census and Google Maps. Only 10
+      to 15% of what a report cited came from web search.
+    </p>
+  </article>
 
-      <article>
-        <h3>Sorting through requests for proposals</h3>
-        <p>
-          I led the AI design of a tool that reads about 30 new listings a week,
-          pulls out the key details and scores how valid each one is. Before each
-          batch, it reads the admins’ feedback and suggests rule changes for them
-          to approve. They went from checking every listing to checking about 3
-          in 10. More than 90 people used it.
-        </p>
-      </article>
+  <article>
+    <h3>Sorting through requests for proposals</h3>
+    <p>
+      I led the AI design of a tool that reads about 30 new listings a week,
+      pulls out the key details and scores how valid each one is. Before each
+      batch, it reads the admins’ feedback and suggests rule changes for them
+      to approve. They went from checking every listing to checking about 3
+      in 10. More than 90 people used it.
+    </p>
+  </article>
 
-      <article>
-        <h3>Memory for an AI assistant</h3>
-        <p>
-          RADEX is an assistant that answers questions about a company’s own
-          documents. I built the part that remembers earlier conversations. I also
-          noticed in our monitoring that its answers were getting worse, because
-          real questions were longer and chattier than the ones we had tested with. The
-          team fixed it by narrowing what each question searched.
-          <a href="distribution-shift.html">I wrote about that here.</a>
-        </p>
-      </article>
+  <article>
+    <h3>Memory for an AI assistant</h3>
+    <p>
+      RADEX is an assistant that answers questions about a company’s own
+      documents. I built the part that remembers earlier conversations. I also
+      noticed in our monitoring that its answers were getting worse, because
+      real questions were longer and chattier than the ones we had tested with. The
+      team fixed it by narrowing what each question searched.
+      <a href="distribution-shift.html">I wrote about that here.</a>
+    </p>
+  </article>
 
-      <article>
-        <h3>Smaller things</h3>
-        <p>
-          As an intern I built an anomaly detector for transaction data, where
-          fewer than 1 in 100 records was an anomaly. It had over 95% precision
-          and recall on data it hadn’t seen, and the internship turned into a
-          full-time offer. I also worked on a tool that writes tests from Jira and
-          ClickUp tickets, a scanner for secrets left in code, audio transcription
-          and translation, and testing for P2X, which moves old Informatica
-          workflows to cloud SQL.
-        </p>
-      </article>
-    </div>
-  </div>
+  <article>
+    <h3>Smaller things</h3>
+    <p>
+      As an intern I built an anomaly detector for transaction data, where
+      fewer than 1 in 100 records was an anomaly. It had over 95% precision
+      and recall on data it hadn’t seen, and the internship turned into a
+      full-time offer. I also worked on a tool that writes tests from Jira and
+      ClickUp tickets, a scanner for secrets left in code, audio transcription
+      and translation, and testing for P2X, which moves old Informatica
+      workflows to cloud SQL.
+    </p>
+  </article>
 </section>
 
 <section id="writing">
-  <div class="wrap">
-    <h2>Writing and papers</h2>
-    <div>
-      <article>
-        <h3><a href="distribution-shift.html">Our assistant got worse, and nothing broke</a></h3>
-        <p>What I noticed at Bilvantis, what the team changed, and what I took from it.</p>
-        <p class="small">July 2026, revised December 2026. A two-minute read.</p>
-      </article>
+  <h2>Writing and papers</h2>
+  <article>
+    <h3><a href="distribution-shift.html">Our assistant got worse, and nothing broke</a></h3>
+    <p>What I noticed at Bilvantis, what the team changed, and what I took from it.</p>
+    <p class="small">July 2026, revised December 2026. A two-minute read.</p>
+  </article>
 
-      <article>
-        <h3><a href="https://doi.org/10.5750/jpm.v18i1.2119">Forecasting ASEAN-5 Stock Index Price Movement Using Machine Learning Techniques</a></h3>
-        <p>Muneer Shaik, Abhishek Sahjwani and me.</p>
-        <p class="small">
-          The Journal of Prediction Markets, 2024. Also presented at the 9th
-          Pan-IIM World Management Conference, IIM Sambalpur.
-        </p>
-      </article>
+  <article>
+    <h3><a href="https://doi.org/10.5750/jpm.v18i1.2119">Forecasting ASEAN-5 Stock Index Price Movement Using Machine Learning Techniques</a></h3>
+    <p>Muneer Shaik, Abhishek Sahjwani and me.</p>
+    <p class="small">
+      The Journal of Prediction Markets, 2024. Also presented at the 9th
+      Pan-IIM World Management Conference, IIM Sambalpur.
+    </p>
+  </article>
 
-      <article>
-        <h3><a href="https://doi.org/10.1109/ICPEEV58650.2023.10391941">A Deep Learning Based Approach for Cardiovascular Monitoring Using Seismocardiogram Signals</a></h3>
-        <p>Abhishek Sahjwani, Neeraj Choudhary, me, Ashit Waghray and Bhuvann Shrikanth Vegi.</p>
-        <p class="small">IEEE ICPEEV, 2023.</p>
-      </article>
-    </div>
-  </div>
+  <article>
+    <h3><a href="https://doi.org/10.1109/ICPEEV58650.2023.10391941">A Deep Learning Based Approach for Cardiovascular Monitoring Using Seismocardiogram Signals</a></h3>
+    <p>Abhishek Sahjwani, Neeraj Choudhary, me, Ashit Waghray and Bhuvann Shrikanth Vegi.</p>
+    <p class="small">IEEE ICPEEV, 2023.</p>
+  </article>
 </section>
 </main>
 
 <footer id="contact">
-  <div class="wrap">
-    <h2>Say hello</h2>
-    <p>
-      The best way to reach me is email:
-      <a href="mailto:kesavakrishna91@gmail.com">kesavakrishna91@gmail.com</a>.
-      I’m in Boulder, Colorado, and open to relocating.
-    </p>
-    <p>
-      If you’re hiring interns for summer 2027, or you also work on finding out
-      when models are wrong, I’d really like to hear from you.
-    </p>
-    <div class="links-row">
-      <a href="resume.pdf">Résumé (PDF)</a>
-      <a href="https://github.com/kesavakrishna">GitHub</a>
-      <a href="https://www.linkedin.com/in/kesava-krishna/">LinkedIn</a>
-    </div>
-    <p class="small">© 2026 Kesava Sai Krishna Kondepudi. Last updated December 2026.</p>
+  <h2>Say hello</h2>
+  <p>
+    The best way to reach me is email:
+    <a href="mailto:kesavakrishna91@gmail.com">kesavakrishna91@gmail.com</a>.
+    I’m in Boulder, Colorado, and open to relocating.
+  </p>
+  <p>
+    If you’re hiring interns for summer 2027, or you also work on finding out
+    when models are wrong, I’d really like to hear from you.
+  </p>
+  <div class="links-row">
+    <a href="resume.pdf">Résumé (PDF)</a>
+    <a href="https://github.com/kesavakrishna">GitHub</a>
+    <a href="https://www.linkedin.com/in/kesava-krishna/">LinkedIn</a>
   </div>
+  <p class="small">© 2026 Kesava Sai Krishna Kondepudi. Last updated December 2026.</p>
 </footer>
 
 </body>

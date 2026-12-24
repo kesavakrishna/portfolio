@@ -29,32 +29,33 @@ Match his current resume and LinkedIn (both rewritten Dec 2026) and each linked 
 - `index.html` — the homepage (HTML + CSS inline, no JS deps, no build step).
 - `distribution-shift.html` — the essay "Our assistant got worse, and nothing broke" (RADEX). Same design, with its own inline CSS, so a change to the nav or colors goes in both files.
 - `resume.pdf` — linked from the contact section via relative path `resume.pdf`. Keep this filename (lowercase — Vercel's host is case-sensitive) if replacing.
-- `og.png` — 1200×630 link-preview image. It's a screenshot of the homepage header; retake it if the greeting changes.
-- `favicon.svg` — small ECG-beat icon.
-- `404.html` — "Signal lost" page; Vercel serves it automatically for missing paths.
+- `og.png` — 1200×630 link-preview image. It's the homepage greeting, enlarged; retake it if the greeting changes.
+- `favicon.svg` — a white K on blue.
+- `404.html` — "Page not found"; Vercel serves it automatically for missing paths.
 - `README.md` — one-liner for GitHub.
 - `CLAUDE.md` — this file. `.vercelignore` keeps all `.md` files off the deployed site.
 
 ## Design system (do not drift from this without being asked)
 
-A plain, friendly page that reads like him talking. The one picture is the heartbeat line in the header: chest vibrations (SCG) settling into an ECG, a sketch of the idea in his IEEE ICPEEV 2023 paper.
+A plain page that reads like him talking: one column of text, one typeface, white background. No theme and no decoration.
 
-- Colors (CSS vars in `:root`): paper `#F3F5F8` (nav and header), white page, ink `#101B2D` (text, contact band), muted `#56677D` (small print), cobalt `#1F4FE0` (links, the line, chart bars), gray `#8595AA` (comparison bars), line `#D5DDE7`.
-- Type: Archivo Black for the greeting and section titles, always in sentence case. Source Serif 4 for everything else. Loaded from Google Fonts.
-- Layout: max-width 1000px. Section title in a 200px left column, text on the right, stacked below 760px. The nav is sticky on desktop only.
+- Colors (CSS vars in `:root`): ink `#101B2D` (text), muted `#56677D` (small print), cobalt `#1F4FE0` (links, chart bars), gray `#8595AA` (comparison bars).
+- Type: Source Serif 4 for everything, in sentence case. Loaded from Google Fonts.
+- Layout: one 660px column, headings above the text. The nav scrolls away with the page.
 - Project charts: `.bars` tables. Blue (`.mine`) is what he tested, gray is what it's compared with. Every value is printed next to its bar.
-- Motion: only the line's 3s sweep, and only when `prefers-reduced-motion` allows it. Preserve this.
-- Keep out: slogans, uppercase or monospace labels, numbered sections, metric lines, tag pills, card grids.
+- Motion: none.
+- Pictures: only of real things he worked on, and only if whoever made the picture is fine with it.
+- Keep out: a heartbeat, signal or any other visual theme, background patterns, slogans, uppercase or monospace labels, numbered sections, metric lines, tag pills, card grids.
 - Tone of copy: plain, first person, specific. Each project is a question, then the short answer, then what he did. Explain a technical term or move it to the small print. Report negative results. Nothing he can't back up.
 
 ## Page sections (current)
 
-1. Greeting, what he's looking for, links, heartbeat line with a caption
+1. Greeting, what he's looking for, links
 2. About me — now, what he wants to do next, and for fun (Lowlight Island is a joint project, so "helping make")
 3. Projects — reflective_ai, bu1ld_labs, scg2ecg, asean-ml-forecasting, each with a small chart. Then risk_analysis and buy_sell_pred in one line. Copy and numbers must match the linked repo.
 4. Work — Tiggo site reports, RFP screening, RADEX memory, smaller things
 5. Writing and papers — the essay, then 2 papers with DOI links and all authors in published order. When there are more than ~3 essays, that's the migration trigger from "Decisions" below (prefer Astro over Next.js).
-6. Say hello (dark band)
+6. Say hello
 
 ## Deployment
 
